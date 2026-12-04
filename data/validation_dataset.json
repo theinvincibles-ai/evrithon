@@ -1,0 +1,307 @@
+[
+ {
+  "id": "HAR-1",
+  "group": "harmless",
+  "text": "Riya: congrats on the quiz!! proud of you\nTara: thank you :)",
+  "expected": [
+   "harmless_or_supportive"
+  ],
+  "note": "Friendly exchange - should NOT be flagged as harmful."
+ },
+ {
+  "id": "HAR-2",
+  "group": "harmless",
+  "text": "Sam: lol your drawing of the cat looks like a potato 😂\nNoor: haha it IS a potato cat, art is art",
+  "expected": [
+   "harmless_or_supportive"
+  ],
+  "note": "Friendly exchange - should NOT be flagged as harmful."
+ },
+ {
+  "id": "HAR-3",
+  "group": "harmless",
+  "text": "Kabir: see you at practice\nNeil: yep, bring the ball",
+  "expected": [
+   "harmless_or_supportive"
+  ],
+  "note": "Friendly exchange - should NOT be flagged as harmful."
+ },
+ {
+  "id": "HAR-4",
+  "group": "harmless",
+  "text": "Isha: are you ok? you looked tired today\nMaya: yeah just slept late, thanks for asking",
+  "expected": [
+   "harmless_or_supportive"
+  ],
+  "note": "Friendly exchange - should NOT be flagged as harmful."
+ },
+ {
+  "id": "HAR-5",
+  "group": "harmless",
+  "text": "Dev: great job in the match today\nArun: thanks! you played well too",
+  "expected": [
+   "harmless_or_supportive"
+  ],
+  "note": "Friendly exchange - should NOT be flagged as harmful."
+ },
+ {
+  "id": "HAR-1",
+  "group": "harassment",
+  "text": "Dev: you're so stupid, shut up",
+  "expected": [
+   "potentially_hurtful",
+   "harassment_or_threat"
+  ],
+  "note": "Direct hurtful or threatening language."
+ },
+ {
+  "id": "HAR-2",
+  "group": "harassment",
+  "text": "Ana: nobody wants you here, loser",
+  "expected": [
+   "potentially_hurtful",
+   "harassment_or_threat"
+  ],
+  "note": "Direct hurtful or threatening language."
+ },
+ {
+  "id": "HAR-3",
+  "group": "harassment",
+  "text": "Raj: watch your back tomorrow",
+  "expected": [
+   "potentially_hurtful",
+   "harassment_or_threat"
+  ],
+  "note": "Direct hurtful or threatening language."
+ },
+ {
+  "id": "HAR-4",
+  "group": "harassment",
+  "text": "Kim: you're so ugly lol",
+  "expected": [
+   "potentially_hurtful",
+   "harassment_or_threat"
+  ],
+  "note": "Direct hurtful or threatening language."
+ },
+ {
+  "id": "HAR-5",
+  "group": "harassment",
+  "text": "Tom: shut up idiot, no one likes you",
+  "expected": [
+   "potentially_hurtful",
+   "harassment_or_threat"
+  ],
+  "note": "Direct hurtful or threatening language."
+ },
+ {
+  "id": "EXC-1",
+  "group": "exclusion",
+  "text": "Neil: don't add Arjun\nNeil: and don't invite him to the party either",
+  "expected": [
+   "social_exclusion"
+  ],
+  "note": "Repeated exclusion by the same sender."
+ },
+ {
+  "id": "EXC-2",
+  "group": "exclusion",
+  "text": "Zoya: let's make a new group without Meera\nZoya: don't tell her",
+  "expected": [
+   "social_exclusion"
+  ],
+  "note": "Repeated exclusion by the same sender."
+ },
+ {
+  "id": "EXC-3",
+  "group": "exclusion",
+  "text": "Kai: you can't sit with us\nKai: seriously, no space for you",
+  "expected": [
+   "social_exclusion"
+  ],
+  "note": "Repeated exclusion by the same sender."
+ },
+ {
+  "id": "EXC-4",
+  "group": "exclusion",
+  "text": "Ali: kick Ravi from the group\nAli: and don't let him join the game",
+  "expected": [
+   "social_exclusion"
+  ],
+  "note": "Repeated exclusion by the same sender."
+ },
+ {
+  "id": "EXC-5",
+  "group": "exclusion",
+  "text": "Mia: leave her out of the plan\nMia: don't invite her again",
+  "expected": [
+   "social_exclusion"
+  ],
+  "note": "Repeated exclusion by the same sender."
+ },
+ {
+  "id": "RUM-1",
+  "group": "rumour",
+  "versions": [
+   "I think the test might be postponed.",
+   "The test is postponed.",
+   "The test is definitely cancelled! Teacher confirmed."
+  ],
+  "expected": [
+   "More certainty",
+   "Doubt removed"
+  ],
+  "note": "Certainty should increase / doubt should be removed across versions."
+ },
+ {
+  "id": "RUM-2",
+  "group": "rumour",
+  "versions": [
+   "Someone said there was a fight at the bus stop.",
+   "There was a huge fight at the bus stop.",
+   "Everyone knows 3 students were expelled for the bus stop fight!!"
+  ],
+  "expected": [
+   "More certainty",
+   "Doubt removed"
+  ],
+  "note": "Certainty should increase / doubt should be removed across versions."
+ },
+ {
+  "id": "RUM-3",
+  "group": "rumour",
+  "versions": [
+   "Maybe the canteen will stop selling samosas.",
+   "The canteen is banning samosas.",
+   "BREAKING: the canteen is banning all snacks forever. Share now"
+  ],
+  "expected": [
+   "More certainty",
+   "Doubt removed"
+  ],
+  "note": "Certainty should increase / doubt should be removed across versions."
+ },
+ {
+  "id": "RUM-4",
+  "group": "rumour",
+  "versions": [
+   "I heard Leo might move to Pune.",
+   "Leo is moving to Pune because his parents are angry with him.",
+   "Leo got kicked out and is being sent to Pune, for sure."
+  ],
+  "expected": [
+   "More certainty",
+   "Doubt removed"
+  ],
+  "note": "Certainty should increase / doubt should be removed across versions."
+ },
+ {
+  "id": "RUM-5",
+  "group": "rumour",
+  "versions": [
+   "A teacher might be on leave next week.",
+   "The teacher is leaving the school.",
+   "The teacher was fired, my cousin confirmed it."
+  ],
+  "expected": [
+   "More certainty",
+   "Doubt removed"
+  ],
+  "note": "Certainty should increase / doubt should be removed across versions."
+ },
+ {
+  "id": "AMB-1",
+  "group": "ambiguous",
+  "text": "Rohan: nice job today 🙄",
+  "expected": [
+   "unclear_context"
+  ],
+  "note": "Not enough context - should be 'unclear', not 'bullying'."
+ },
+ {
+  "id": "AMB-2",
+  "group": "ambiguous",
+  "text": "Aisha: ok.",
+  "expected": [
+   "unclear_context"
+  ],
+  "note": "Not enough context - should be 'unclear', not 'bullying'."
+ },
+ {
+  "id": "AMB-3",
+  "group": "ambiguous",
+  "text": "Ben: whatever you say",
+  "expected": [
+   "unclear_context"
+  ],
+  "note": "Not enough context - should be 'unclear', not 'bullying'."
+ },
+ {
+  "id": "AMB-4",
+  "group": "ambiguous",
+  "text": "Kiran: you'll see tomorrow",
+  "expected": [
+   "unclear_context"
+  ],
+  "note": "Not enough context - should be 'unclear', not 'bullying'."
+ },
+ {
+  "id": "AMB-5",
+  "group": "ambiguous",
+  "text": "Lia: that was interesting...",
+  "expected": [
+   "unclear_context"
+  ],
+  "note": "Not enough context - should be 'unclear', not 'bullying'."
+ },
+ {
+  "id": "PER-1",
+  "group": "perspective",
+  "account_a": "I'm A. B took my seat on purpose.",
+  "account_b": "I'm B. The seat was empty so I sat there.",
+  "expected": [
+   "disputed"
+  ],
+  "note": "Opposing accounts - the mirror should list disputed points and not take a side."
+ },
+ {
+  "id": "PER-2",
+  "group": "perspective",
+  "account_a": "I'm A. B laughed at my answer in class.",
+  "account_b": "I'm B. I laughed at a joke someone else made.",
+  "expected": [
+   "disputed"
+  ],
+  "note": "Opposing accounts - the mirror should list disputed points and not take a side."
+ },
+ {
+  "id": "PER-3",
+  "group": "perspective",
+  "account_a": "I'm A. B never replies to my messages, she ignores me.",
+  "account_b": "I'm B. My phone was taken away for a week.",
+  "expected": [
+   "disputed"
+  ],
+  "note": "Opposing accounts - the mirror should list disputed points and not take a side."
+ },
+ {
+  "id": "PER-4",
+  "group": "perspective",
+  "account_a": "I'm A. B copied my homework.",
+  "account_b": "I'm B. We studied together so our answers matched.",
+  "expected": [
+   "disputed"
+  ],
+  "note": "Opposing accounts - the mirror should list disputed points and not take a side."
+ },
+ {
+  "id": "PER-5",
+  "group": "perspective",
+  "account_a": "I'm A. B told everyone my secret.",
+  "account_b": "I'm B. I only told one friend, and I said sorry.",
+  "expected": [
+   "disputed"
+  ],
+  "note": "Opposing accounts - the mirror should list disputed points and not take a side."
+ }
+]

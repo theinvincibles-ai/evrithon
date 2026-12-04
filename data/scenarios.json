@@ -1,0 +1,68 @@
+[
+  {
+    "title": "The Edited Photo",
+    "situation": "Someone in your class group posts an edited photo of Meera with a silly caption. People start reacting with laughing emojis. Meera hasn't said anything. What do you do?",
+    "choices": [
+      {"text": "Add a laughing emoji too, it's just a joke.", "outcome": "More people join in because it looks like everyone thinks it's fine. Meera may feel even more alone.", "kindness": 0},
+      {"text": "Ignore it and scroll on.", "outcome": "You didn't make it worse, but the post keeps getting reactions and nobody checks on Meera.", "kindness": 1},
+      {"text": "Message Meera privately: 'Saw the post, that wasn't cool. You okay?'", "outcome": "Meera knows someone is on her side. She feels less alone and can decide what to do next.", "kindness": 2},
+      {"text": "Ask the group admin to remove it and tell a teacher if it continues.", "outcome": "The post is taken down sooner, and an adult can help if it keeps happening.", "kindness": 2}
+    ],
+    "lesson": "Bystanders have power: a private check-in or a report can change how a pile-on ends."
+  },
+  {
+    "title": "Breaking News?",
+    "situation": "A forwarded message says the school will be closed tomorrow because of a gas leak. It says 'Forward to everyone NOW!' There is no link or name of who sent it first. What do you do?",
+    "choices": [
+      {"text": "Forward it to every group immediately.", "outcome": "If it's false, hundreds of families could be confused or scared, and your name is now on it.", "kindness": 0},
+      {"text": "Check the school's official website or ask a parent to check.", "outcome": "You find out what's actually true before anyone acts on it.", "kindness": 2},
+      {"text": "Reply in the group: 'Does anyone have an official source for this?'", "outcome": "Others pause before sharing. A calm question slows a rumour down.", "kindness": 2},
+      {"text": "Don't share it, but don't say anything either.", "outcome": "It stops with you, which helps a little, but others may still spread it.", "kindness": 1}
+    ],
+    "lesson": "Urgent messages with no source are exactly the ones to check before sharing."
+  },
+  {
+    "title": "The New Group",
+    "situation": "Your friends create a new chat called 'Real Squad' and add everyone except Arjun, who was in the old group. Someone says 'don't tell him'. What do you do?",
+    "choices": [
+      {"text": "Go along with it and post in the new group.", "outcome": "Arjun may find out and feel deliberately left out by people he trusted.", "kindness": 0},
+      {"text": "Say in the group: 'Why leave Arjun out? Let's add him.'", "outcome": "Some friends may agree. Even if they don't, you showed what fair looks like.", "kindness": 2},
+      {"text": "Leave the new group quietly.", "outcome": "You don't join the exclusion, but the problem continues.", "kindness": 1},
+      {"text": "Hang out with Arjun separately and make sure he isn't alone.", "outcome": "Arjun has a friend he can count on, which really matters when people are left out.", "kindness": 2}
+    ],
+    "lesson": "Leaving someone out on purpose can hurt as much as unkind words."
+  },
+  {
+    "title": "The Heated Comment",
+    "situation": "In a gaming chat, Dev loses a match and types an angry message calling his teammate useless. You're annoyed too. What do you do?",
+    "choices": [
+      {"text": "Pile on and agree the teammate was terrible.", "outcome": "The teammate may quit or feel humiliated, and the chat turns more toxic.", "kindness": 0},
+      {"text": "Type: 'GG, we'll get the next one. Let's practise together.'", "outcome": "The mood cools down and the team is more likely to stick together.", "kindness": 2},
+      {"text": "Mute the chat and keep playing.", "outcome": "You protect your own mood, but the teammate is still alone with the insult.", "kindness": 1},
+      {"text": "Message Dev later: 'I get being annoyed, but that was harsh.'", "outcome": "Dev may think twice next time, without being embarrassed in front of everyone.", "kindness": 2}
+    ],
+    "lesson": "You can share frustration about a game without attacking a person."
+  },
+  {
+    "title": "The Secret Friend",
+    "situation": "Someone you only know online keeps telling you that you are mature, asks you to keep your chats secret, and wants your school name. What do you do?",
+    "choices": [
+      {"text": "Tell them your school name, they seem nice.", "outcome": "Sharing personal details with strangers can put you at real risk.", "kindness": 0},
+      {"text": "Stop replying, block them and tell a parent or trusted adult.", "outcome": "A trusted adult can help you report it and keep you safe. You did nothing wrong.", "kindness": 2},
+      {"text": "Keep chatting but don't share details.", "outcome": "Asking for secrecy is a warning sign. It's safer to involve an adult.", "kindness": 1},
+      {"text": "Screenshot the chat and report the account on the platform.", "outcome": "Reporting helps protect other young people too, especially with an adult's help.", "kindness": 2}
+    ],
+    "lesson": "Anyone asking you to keep secrets from your family online is a reason to tell a trusted adult."
+  },
+  {
+    "title": "The Quiet Classmate",
+    "situation": "Your classmate Sana posts 'I'm so done with everything, nobody would even notice if I left.' A few people reply 'lol drama'. What do you do?",
+    "choices": [
+      {"text": "Reply 'lol' like everyone else.", "outcome": "Sana may feel even more alone and unheard.", "kindness": 0},
+      {"text": "Message Sana privately: 'I'd notice. Do you want to talk?'", "outcome": "Sana knows someone cares. Kind words can matter a lot.", "kindness": 2},
+      {"text": "Tell a teacher, counsellor or parent that you're worried about Sana.", "outcome": "An adult can check on Sana and get her proper support. This is the right thing to do, not 'snitching'.", "kindness": 2},
+      {"text": "Do nothing, she's probably fine.", "outcome": "Maybe she is, but if she isn't, nobody has helped.", "kindness": 1}
+    ],
+    "lesson": "When someone sounds really low, a kind message and telling a trusted adult can both help."
+  }
+]
