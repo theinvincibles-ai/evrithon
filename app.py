@@ -8,24 +8,15 @@ Each module's screen lives in the views/ folder.
 import streamlit as st
 
 import config
-from views import context_page, empathy_page, home_page, mirror_page, mutation_page, ripple_page
+from views import case_page, context_page, empathy_page, mirror_page, mutation_page, ripple_page, theme
 
 st.set_page_config(page_title="Evrithon", page_icon="🌊", layout="wide")
-
-st.markdown("""
-<style>
-  .block-container {padding-top: 2rem; max-width: 1200px;}
-  h1, h2, h3 {color: #1c3d5a;}
-  .evr-card {border: 1px solid #dbe4ee; border-radius: 12px; padding: 14px 16px; background: #f8fbff; height: 100%;}
-  .evr-tag {display:inline-block; padding:2px 8px; border-radius:8px; font-size:0.8rem; background:#e7f5ff; color:#1864ab;}
-</style>
-""", unsafe_allow_html=True)
+theme.inject()
 
 
 def sidebar():
     with st.sidebar:
-        st.markdown(f"## 🌊 {config.APP_NAME}")
-        st.caption(config.TAGLINE)
+        st.markdown(theme.brand(), unsafe_allow_html=True)
 
         has_key = bool(config.get_api_key())
         st.toggle("Use offline mode (no AI)", key="force_offline",
@@ -58,12 +49,14 @@ def sidebar():
 
 sidebar()
 
-pages = [
-    st.Page(home_page.show, title="Home", icon="🏠", url_path="home", default=True),
-    st.Page(context_page.show, title="Context Intelligence", icon="🔍", url_path="context"),
-    st.Page(ripple_page.show, title="Ripple Simulator", icon="🌊", url_path="ripple"),
-    st.Page(mutation_page.show, title="Rumour Mutation Tracker", icon="🧬", url_path="rumour"),
-    st.Page(mirror_page.show, title="AI Integrity Mirror", icon="🪞", url_path="mirror"),
-    st.Page(empathy_page.show, title="Empathy & Repair Studio", icon="💛", url_path="empathy"),
-]
+pages = {
+    "Case Studio": [st.Page(case_page.show, title="Case Studio", icon="🧭", url_path="case", default=True)],
+    "Toolbox (explore each tool)": [
+        st.Page(context_page.show, title="Context Intelligence", icon="🔍", url_path="context"),
+        st.Page(ripple_page.show, title="Ripple Simulator", icon="🌊", url_path="ripple"),
+        st.Page(mutation_page.show, title="Rumour Mutation Tracker", icon="🧬", url_path="rumour"),
+        st.Page(mirror_page.show, title="AI Integrity Mirror", icon="🪞", url_path="mirror"),
+        st.Page(empathy_page.show, title="Empathy & Repair Studio", icon="💛", url_path="empathy"),
+    ],
+}
 st.navigation(pages).run()

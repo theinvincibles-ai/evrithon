@@ -11,9 +11,10 @@ import networkx as nx
 import plotly.graph_objects as go
 
 ROLE_COLOURS = {
-    "Sender": "#7b2cbf", "You": "#1f6feb", "Target": "#f08c00",
-    "Trusted friend": "#2f9e44", "Moderator": "#495057", "Trusted adult": "#0b7285",
+    "Sender": "#b197fc", "You": "#4dabf7", "Target": "#ffb86b",
+    "Trusted friend": "#69db7c", "Moderator": "#adb5bd", "Trusted adult": "#2ec4b6",
 }
+TEXT = "#e6f0f7"   # light text for the dark theme
 
 
 def draw_network(graph, result, up_to_step, seed=7):
@@ -25,7 +26,7 @@ def draw_network(graph, result, up_to_step, seed=7):
         edge_x += [position[a][0], position[b][0], None]
         edge_y += [position[a][1], position[b][1], None]
     figure = go.Figure()
-    figure.add_trace(go.Scatter(x=edge_x, y=edge_y, mode="lines", line=dict(color="#ced4da", width=1),
+    figure.add_trace(go.Scatter(x=edge_x, y=edge_y, mode="lines", line=dict(color="#24415f", width=1.2),
                                 hoverinfo="skip", showlegend=False))
 
     # Red lines: the paths the message actually travelled (up to this step)
@@ -34,7 +35,7 @@ def draw_network(graph, result, up_to_step, seed=7):
         if step <= up_to_step:
             path_x += [position[a][0], position[b][0], None]
             path_y += [position[a][1], position[b][1], None]
-    figure.add_trace(go.Scatter(x=path_x, y=path_y, mode="lines", line=dict(color="#e03131", width=3),
+    figure.add_trace(go.Scatter(x=path_x, y=path_y, mode="lines", line=dict(color="#ff6b6b", width=3),
                                 hoverinfo="skip", name="Message path"))
 
     xs, ys, colours, sizes, labels, hovers, outlines = [], [], [], [], [], [], []
@@ -46,11 +47,11 @@ def draw_network(graph, result, up_to_step, seed=7):
         if role in ROLE_COLOURS:
             colour = ROLE_COLOURS[role]
         elif not has_seen:
-            colour = "#dee2e6"
+            colour = "#2b4562"
         elif person in forwarded:
             colour = "#ff6b6b"
         else:
-            colour = "#ffd43b"
+            colour = "#ffd166"
         changed = has_seen and result.version_seen.get(person, 0) > 0
         status = "has not seen it" if not has_seen else f"saw it on step {seen_step}"
         if has_seen and person in forwarded:
@@ -62,17 +63,17 @@ def draw_network(graph, result, up_to_step, seed=7):
         xs.append(position[person][0])
         ys.append(position[person][1])
         colours.append(colour)
-        outlines.append("#862e2e" if changed else "#ffffff")
+        outlines.append("#ffffff" if changed else "#0b1a2b")
         sizes.append(26 if role != "Classmate" else 16)
         labels.append(person if role != "Classmate" else "")
         hovers.append(f"<b>{person}</b><br>{status}")
 
     figure.add_trace(go.Scatter(
         x=xs, y=ys, mode="markers+text", text=labels, textposition="top center",
-        hovertext=hovers, hoverinfo="text", showlegend=False,
+        hovertext=hovers, hoverinfo="text", showlegend=False, textfont=dict(color=TEXT, size=12),
         marker=dict(color=colours, size=sizes, line=dict(color=outlines, width=3)),
     ))
-    figure.update_layout(height=520, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="white",
+    figure.update_layout(height=520, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)", font=dict(color=TEXT),
                          xaxis=dict(visible=False), yaxis=dict(visible=False),
                          legend=dict(orientation="h", y=-0.02))
     return figure
@@ -83,8 +84,8 @@ def draw_comparison(rows):
     names = [r["Your choice"] for r in rows]
     figure = go.Figure()
     figure.add_bar(name="People who saw it", x=names, y=[r["people_who_saw_it"] for r in rows], marker_color="#4dabf7")
-    figure.add_bar(name="Saw a changed version", x=names, y=[r["saw_changed_version"] for r in rows], marker_color="#e8590c")
-    figure.add_bar(name="Unresolved risk (0-100)", x=names, y=[r["unresolved_risk"] for r in rows], marker_color="#868e96")
-    figure.update_layout(barmode="group", height=380, margin=dict(l=10, r=10, t=30, b=10),
+    figure.add_bar(name="Saw a changed version", x=names, y=[r["saw_changed_version"] for r in rows], marker_color="#ff6b6b")
+    figure.add_bar(name="Unresolved risk (0-100)", x=names, y=[r["unresolved_risk"] for r in rows], marker_color="#8fa7bd")
+    figure.update_layout(barmode="group", height=380, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(color=TEXT), margin=dict(l=10, r=10, t=30, b=10),
                          legend=dict(orientation="h", y=1.12))
     return figure

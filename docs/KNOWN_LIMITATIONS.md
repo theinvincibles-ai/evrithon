@@ -12,3 +12,4 @@
 - **AI answers can be wrong or vary between runs.** The UI says so.
 - **Not a crisis service.** It shows help information but cannot contact anyone.
 - **Gemini data handling:** in live mode the (privacy-filtered) text goes to Google. Check Google's terms for your key's plan (free-tier data may be used to improve Google products).
+- **Case Studio hand-offs are simple rules.** The rumour retellings are found by shared words, so a rumour that is rephrased a lot may not be matched (you can edit or add versions by hand). "Side B" of the AI Mirror is a story that you write or that comes with the demo case; the app does not invent the other person's side. The "better plan" in the report is one fixed plan (verify, report, tell an adult, support), not advice tailored to a real situation.

@@ -4,15 +4,26 @@
 A Generative-AI digital-safety and emotional-wellbeing app for students.
 Built for SparkX National AI Challenge 2026-27, Junior category, theme **J2 - KindSpace**.
 
-## What it does (five modules)
+## What it does
 
-| Module | What you can do | Who does the work |
-|---|---|---|
-| 🔍 Context Intelligence | Paste a chat; see possible signs of hurtful messages, exclusion, rumours or distress, with evidence, missing context and kind next steps | Gemini AI (or labelled offline rules) |
-| 🌊 Ripple Simulator | Watch a message spread through a pretend class network; change your choice and the settings | Python + NetworkX rules (**no AI**) |
-| 🧬 Rumour Mutation Tracker | Enter 3+ versions of a rumour; see what was added, removed, exaggerated, made more certain | Python comparison + AI explanation |
-| 🪞 AI Integrity Mirror | Ask the AI the same question about two opposite stories; compare its answers | Gemini AI + code comparison |
-| 💛 Empathy & Repair Studio | Kinder rewrites, perspective questions, "what would you do?" stories | Gemini AI + practice stories |
+**Case Studio (the main experience).** Bring one conversation and follow it through five steps. Each step uses what the step before found, then a case report pulls it together:
+
+1. **Understand** - possible signs (exclusion, rumour, hurtful words, distress) with evidence and what we can't know
+2. **Trace** - the Ripple Simulator, set up automatically from those signs; pick your action and watch the spread
+3. **Evolve** - the rumour found in the chat becomes the versions the Rumour Mutation Tracker compares
+4. **Question** - the two sides of the chat become two accounts for the AI Integrity Mirror experiment
+5. **Repair** - the hurtful messages are rewritten kindly, then you practise a matching "what would you do?" story
+6. **Report** - one card: what we saw, how far it could spread (before vs. after a better plan), a better response, downloadable
+
+**Toolbox (explore mode).** The same five engines, each on its own with your own text.
+
+| Engine | Who does the work |
+|---|---|
+| Context Intelligence | Gemini AI (or labelled offline rules) |
+| Ripple Simulator | Python + NetworkX rules (**no AI**) |
+| Rumour Mutation Tracker | Python comparison + AI explanation |
+| AI Integrity Mirror | Gemini AI + code comparison |
+| Empathy & Repair Studio | Gemini AI + practice stories |
 
 Safety code (hiding personal info, spotting danger words, blocking unsafe AI text) runs on every request, even offline.
 

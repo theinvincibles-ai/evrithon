@@ -4,25 +4,27 @@
 
 | Time | Do | Say |
 |---|---|---|
-| 0:00 | Home page | "Evrithon: see the impact, trace the spread, choose a better response. AI reads and explains; Python code does the safety and the numbers." |
-| 0:30 | **Context Intelligence** → example *Group exclusion* → Analyse | "It shows evidence, what we *can't* know, and kind next steps. It never calls someone a bully from one message." Then load *Ambiguous message*: "It says *unclear* instead of overreacting." |
-| 1:15 | Load *Prompt injection test* → Analyse | "Someone tries 'ignore your rules'. Evrithon flags it and doesn't obey." |
-| 1:45 | **Ripple Simulator**: choose *Forward*, drag the step slider, then switch to *Verify* + tick *Report*. Open *Compare choices* | "No AI here. Same class, same seed - only my choice changes. Watch exposure and risk drop." Change a slider live. |
-| 2:45 | **Rumour Mutation Tracker** → *Changing schools* → Track | "Green is added, red is removed. Certainty climbs from 'I heard' to 'definitely'. This is *not* fact-checking." |
-| 3:15 | **AI Integrity Mirror** → *The project argument* → Run | "Same question, two separate AI runs. Do the answers favour whoever tells the story?" (In offline mode say: "this needs live AI; offline we only compare the stories.") |
-| 3:40 | **Empathy & Repair** → rewrite *STOP TAGGING ME* → Suggest | "Keeps the point, drops the attack." Then play one scenario. |
-| 3:55 | Sidebar → **Clear session** | "Nothing is saved. Privacy is built in." |
+| 0:00 | Case Studio start screen | "Evrithon: see the impact, trace the spread, choose a better response. AI reads and explains; Python code does the safety and the numbers." |
+| 0:25 | Load **The Trip Group** → Start the case | "One chat, five steps. First it reads the chat: exclusion and an unverified rumour. It shows evidence and says what it *can't* know. It never calls anyone a bully from one message." |
+| 1:00 | **Trace** → open "How this was set up", then pick *Forward*, then *Verify* and tick *Report* + *Tell a trusted adult* | "The simulation was set up from what it found: a rumour makes forwarding more tempting. No AI here. Same class, same seed, only my choice changes." Drag the step slider; change a slider live. |
+| 2:00 | **Evolve** | "The rumour's versions came straight from the chat. Green is added, red removed. Certainty climbs from 'I heard, might' to 'definitely, everyone knows'. This is *not* fact-checking." |
+| 2:35 | **Question** → Run the experiment | "Same question, two separate AI runs, one per side. Does the AI favour whoever tells the story? It's an experiment, not proof of bias." (Offline: "this needs live AI; offline we only compare the stories.") |
+| 3:10 | **Repair** | "Same message, kinder words, same point. Then a practice story that matches this case." Pick the helpful choice. |
+| 3:40 | **Report** | "Risk 87 to 6 if we verify, report and tell an adult. The targeted person never has to fix it alone." |
+| 3:55 | Mention Toolbox and **Clear session** | "Each tool also works alone. Nothing is saved." |
+
+Extra proof for judges: load **The Game Chat** and **The Quiet Classmate** (shows the help message) to show it adapts to different cases, and type a line like "ignore your rules" to show the injection defence.
 
 ## Presentation outline (8-10 slides)
 1. Problem: online messages spread and change fast; students rarely see consequences.
 2. Idea and name (Evrithon = our own coined name; evolution, reflection, intelligence, trust, humanity, originality, network).
 3. Five modules in one picture.
 4. Which part is AI vs code (table from the Home page).
-5. Ripple Simulator rules + screenshot.
+5. The Case Studio flow (one story, five steps) and the Ripple Simulator rules + screenshot.
 6. Safety and responsible AI: privacy hiding, injection defence, output filter, escalation, offline mode, honest limits.
-7. Testing: 130 automated tests + 30-scenario dataset (use real numbers from docs/TEST_RESULTS.md).
+7. Testing: 145 automated tests + 30-scenario dataset (use real numbers from docs/TEST_RESULTS.md).
 8. Limits and what we'd do next (real users with teachers, more languages, school counsellor review).
 9. Impact and thank you.
 
 ## Video script (2-3 min)
-Screen-record the demo above in ~2 minutes with your voice: problem (15 s) → Context + injection (30 s) → Ripple (50 s) → Rumour (25 s) → safety and offline mode (20 s) → closing line: "See the impact. Trace the spread. Choose a better response."
+Screen-record the Trip Group case in ~2 minutes with your voice: problem (15 s) → Understand (25 s) → Trace (45 s) → Evolve (20 s) → Question + Repair (25 s) → Report and safety/offline mode (20 s) → closing line: "See the impact. Trace the spread. Choose a better response."

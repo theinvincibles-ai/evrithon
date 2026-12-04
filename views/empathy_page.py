@@ -99,11 +99,17 @@ def scenario_tab():
             st.caption("No AI available, so a practice story was picked instead.")
         scenario = outcome.result
 
+    play_scenario(scenario)
+
+
+def play_scenario(scenario, key_prefix=""):
+    """Show one 'what would you do?' story with its choices. Used here and in the Case Studio."""
     with st.container(border=True):
         st.subheader(scenario.title)
         st.write(scenario.situation)
+        choice = None
         picked = st.radio("What would you do?", range(len(scenario.choices)),
-                          format_func=lambda i: scenario.choices[i].text, index=None, key=f"pick_{scenario.title}")
+                          format_func=lambda i: scenario.choices[i].text, index=None, key=f"{key_prefix}pick_{scenario.title}")
         if picked is not None:
             choice = scenario.choices[picked]
             icon, verdict = KINDNESS[choice.kindness]
@@ -111,3 +117,4 @@ def scenario_tab():
             st.write(choice.outcome)
             if scenario.lesson:
                 st.info("💡 " + scenario.lesson)
+    return choice

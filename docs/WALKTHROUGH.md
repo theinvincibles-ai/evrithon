@@ -3,6 +3,9 @@
 Read this so you can explain and change any part live. The big idea:
 **the AI only *reads and explains*. Normal Python code does the safety checks, the simulation and all the numbers.**
 
+## The Case Studio idea
+One chat becomes one story. `core/case.py` holds the **hand-offs** (plain Python, no AI): signals → Ripple settings, rumour messages → Mutation Tracker versions, speakers → Mirror accounts, hurtful messages → rewrites, signals → matching practice story. `views/case_page.py` draws the six screens. The Toolbox pages are the original screens for each engine.
+
 ## How one request flows
 1. You type text and press a button (a file in `views/`).
 2. `core/orchestrator.py` takes over:
@@ -16,7 +19,11 @@ Read this so you can explain and change any part live. The big idea:
 
 | File | What it does (simple version) | Try changing |
 |---|---|---|
-| `app.py` | Sets up the page, the sidebar (privacy note, offline switch, Clear session) and the menu. | The sidebar text |
+| `app.py` | Sets up the page, the sidebar (privacy note, offline switch, Clear session) and the menu (Case Studio + Toolbox). | The sidebar text |
+| `core/case.py` | The hand-offs between steps (see above) and the report numbers. Short, readable functions. | The share-chance rules in `ripple_settings_from` |
+| `views/case_page.py` | The six Case Studio screens. | Step titles, button labels |
+| `views/theme.py` | Colours, fonts and the small HTML pieces (chat bubbles, stat tiles). Teal = analysis, amber = kindness, coral = risk. Escapes user text. | The colours at the top |
+| `data/demo_cases.json` | Three made-up cases for the Case Studio (with the other side's story). | Add your own case |
 | `config.py` | Finds the Gemini key (Streamlit Secrets or `.env`), lists model names, sets limits. | `MAX_INPUT_CHARS`, `TEMPERATURE` |
 | `core/schemas.py` | "Forms" the AI's answer must fill in (Pydantic). A wrong-shaped answer is rejected. | Add a field to `ContextAnalysis` |
 | `core/orchestrator.py` | The traffic controller described above. | - |
@@ -32,11 +39,11 @@ Read this so you can explain and change any part live. The big idea:
 | `engines/integrity_mirror.py` | Module D: two separate AI calls with the same question; code counts "sure" words and blame names. | `CERTAIN` / `HEDGE` lists |
 | `engines/empathy_repair.py` | Module E: instructions for rewriting, perspective questions and new stories. | The task texts |
 | `visualizations/network_view.py` | Draws the network with Plotly (colours = who saw/forwarded/changed it). | Node colours |
-| `views/*.py` | One screen per module (buttons, text boxes, results). | Labels |
+| `views/*_page.py` | The Toolbox screens, one per engine. | Labels |
 | `data/demo_scenarios.json` | One-click made-up examples. | Add your own |
 | `data/scenarios.json` | Practice "what would you do?" stories. | Add a story |
 | `data/validation_dataset.json` | 30 made-up test cases (5 each: friendly, harassment, exclusion, rumour, ambiguous, opposing). | - |
-| `tests/` | 130 automated checks (see docs/TEST_RESULTS.md). `fakes.py` is a pretend AI used for testing. | Add a test |
+| `tests/` | 145 automated checks (see docs/TEST_RESULTS.md). `fakes.py` is a pretend AI used for testing. | Add a test |
 
 ## The Ripple Simulator rules (say these out loud in the demo)
 1. The Sender sends the message to You and a few classmates (step 1).
@@ -45,6 +52,13 @@ Read this so you can explain and change any part live. The big idea:
 4. Your choices change the rules: *Verify* (people who got it from the Sender share ×0.6), *Challenge* (×0.4), *Report* (moderator removes it after a delay), *Trusted adult* (talks to the class on step 3, share ×0.3), *Support* (the target is supported).
 5. Same settings + same seed = same result every time. **No AI is involved.**
 6. Unresolved risk = 50×(share who saw it) + 20×(share who saw a changed version) + 15 if the target saw it with no support + 15 if nobody reported or told an adult. It is a *teaching score*, not a prediction.
+
+## How the Case hand-offs work (say this in the demo)
+- **Trace is set up from Understand:** start at a 35% chance of forwarding; a rumour adds 25% (and more exaggeration); hurtful words add 10%; exclusion adds 10%; never above 90%.
+- **Evolve is pulled from the chat:** the first message with a rumour pattern is the original; later messages that share at least 2 important words are the retellings.
+- **Question is built from the chat:** side A is everything the main sender wrote, in first person; side B is the other person's story (you can edit both).
+- **Repair uses the hurtful messages** found in the chat, and the practice story that matches the strongest sign.
+- **Report compares two runs of the same pretend class:** forward it vs. verify + report + tell an adult + support.
 
 ## Questions judges may ask
 - *Is it hardcoded?* No. Change any slider/text and the output changes; tests check this.
