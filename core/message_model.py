@@ -203,7 +203,7 @@ def annotate(messages, analysis, source_label="analysis"):
 # ---------------------------------------------------------------- the view-model
 
 def build_chat_model(raw_text, analysis=None, viewer=None, group_name="", preferred_viewer=None,
-                     main_sender=None, selected=None):
+                     main_sender=None, selected=None, simulated=None):
     """
     Build everything the phone needs. `viewer` is the "View as" person (None = default viewer).
     Returns a dict:
@@ -240,7 +240,7 @@ def build_chat_model(raw_text, analysis=None, viewer=None, group_name="", prefer
             "show_avatar": is_group and not outgoing and last_in_run and speaker != "(unknown)",
             "first_in_run": first_in_run, "last_in_run": last_in_run,
             "time_label": real or format_time(clock), "time_is_illustrative": real is None,
-            "annotations": annotations[index], "selected": selected == index,
+            "annotations": annotations[index], "selected": selected == index, "simulated": (simulated or {}).get(index, ""),
         })
     return {"group_name": title, "is_group": is_group, "participants": participants, "viewer": viewer,
             "times_illustrative": any(m["time_is_illustrative"] for m in messages), "messages": messages}

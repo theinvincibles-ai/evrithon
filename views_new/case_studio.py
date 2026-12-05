@@ -94,7 +94,9 @@ def step_understand(case):
         viewer = c1.selectbox("View as", names, index=names.index(viewer) if viewer in names else 0,
                               help="Only changes whose messages are blue. The analysis does not change.")
         analysis_mode = c2.toggle("Show analysis on the chat", value=case.get("analysis_mode", True))
-        case["viewer"], case["analysis_mode"] = viewer, analysis_mode
+        classmates = st.toggle("Pretend classmates reply (AI-simulated)", value=case.get("classmates", True),
+                               help="They only use names already in the chat, stay kind or neutral, and are always labelled.")
+        case["viewer"], case["analysis_mode"], case["classmates"] = viewer, analysis_mode, classmates
         picks = ["(none)"] + [f"{m['index'] + 1}. {m['speaker']}: {m['text'][:40]}" for m in base["messages"]]
         chosen = st.selectbox("Look closer at a message", range(len(picks)), format_func=lambda i: picks[i],
                               index=case.get("selected", -1) + 1)
@@ -105,15 +107,17 @@ def step_understand(case):
         typed = st.chat_input("Type a message as " + str(viewer), key="live_input", max_chars=case_flow.MAX_LIVE_CHARS)
     if typed:
         with st.spinner("Evrithon is reading your message..."):
-            case_flow.send_live_message(case, typed, provider())
+            case_flow.send_live_message(case, typed, provider(), classmates=case.get("classmates", True))
         st.rerun()
     coach = case.get("coach")
     reading = coach["reading"] if coach and coach["reading"].ok else None
     model = build_chat_model(case_flow.full_conversation(case), (reading or outcome).result, viewer=viewer, preferred_viewer=(demo or {}).get("viewer"),
                              group_name=(demo or {}).get("group_name", ""), main_sender=casekit.main_sender(messages),
-                             selected=selected)
+                             selected=selected, simulated=case_flow.simulated_indexes(case))
     with phone_slot:
         show_iphone_chat(model, analysis_mode=analysis_mode)
+        if case.get("sim_note"):
+            st.caption("✦ " + case["sim_note"] + ". Pretend classmates are made up by the practice chat; they are not real people.")
         if case.get("live"):
             st.caption("Messages you type here are sent only inside this practice chat. Nothing leaves Evrithon except "
                        "the text analysed for your reply (see the privacy note).")

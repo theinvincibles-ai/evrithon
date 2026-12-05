@@ -8,6 +8,7 @@ between the two screens never loses anything.
 
 from core import case as casekit
 from engines.context_analyzer import analyse
+from engines.classmate_sim import simulate_replies
 from engines.empathy_repair import rewrite
 from engines.integrity_mirror import DEFAULT_QUESTION, run_mirror
 from engines.mutation_tracker import explain, track
@@ -93,27 +94,46 @@ def clean_live_text(text):
 
 
 def full_conversation(case):
-    """The original chat plus the lines the student typed live (always as the 'View as' person)."""
+    """The original chat plus the live lines (the student's, and any simulated classmates')."""
     lines = [case["conversation"].rstrip()]
-    speaker = case.get("viewer") or "You"
-    lines += [f"{speaker}: {text}" for text in case.get("live", [])]
+    me = case.get("viewer") or "You"
+    lines += [f"{item.get('speaker') or me}: {item['text']}" for item in case.get("live", [])]
     return "\n".join(lines)
 
 
-def send_live_message(case, text, llm):
+def simulated_indexes(case):
+    """{position in the full chat: label} for messages made by the practice chat (AI or fixed offline replies)."""
+    base = len(split_messages(case["conversation"]))
+    return {base + i: item["sim"] for i, item in enumerate(case.get("live", [])) if item.get("sim")}
+
+
+def send_live_message(case, text, llm, classmates=False):
     """
-    The student types a message in the phone. It joins the chat, then Evrithon (the coach, never a pretend
-    classmate) reads it and, if it could hurt, offers a kinder version. Returns False if nothing was sent.
-    Results are kept in the case dict so switching screens loses nothing.
+    The student types a message in the phone. It joins the chat, then Evrithon (the coach) reads it and, if it
+    could hurt, offers a kinder version. If `classmates` is on, up to 2 pretend classmates may answer
+    (labelled AI-simulated, never as the student, skipped if danger words were typed).
+    Returns False if nothing was sent. Everything is kept in the case dict.
     """
     text = clean_live_text(text)
     live = case.setdefault("live", [])
     if not text or len(live) >= MAX_LIVE_MESSAGES:
         return False
-    live.append(text)
+    me = case.get("viewer") or "You"
+    live.append({"speaker": me, "text": text, "sim": False})
     case["coach"] = {
         "text": text,
         "reading": analyse(full_conversation(case), case.get("context", ""), llm),
         "rewrite": rewrite(text, llm),
     }
+    case["sim_note"] = ""
+    if classmates:
+        names = [s for s, _ in split_messages(full_conversation(case)) if s not in (me, "(unknown)")]
+        replies, outcome = simulate_replies(full_conversation(case), list(dict.fromkeys(names)), llm)
+        label = "AI-simulated" if outcome is not None and outcome.source == "ai" else "Practice reply (fixed, not AI)"
+        for reply in replies[:max(0, MAX_LIVE_MESSAGES - len(live))]:
+            live.append({"speaker": reply.speaker, "text": clean_live_text(reply.text), "sim": label})
+        if replies and outcome is not None:
+            case["sim_note"] = label
+        elif outcome is not None and outcome.ok and outcome.escalation.get("level") != "none":
+            case["sim_note"] = "No pretend replies: please read the help message."
     return True

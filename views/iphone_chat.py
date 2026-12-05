@@ -64,6 +64,7 @@ CSS = """
 .evp-row.in:not(.last) .evp-bubble{border-bottom-left-radius:6px}.evp-row.in:not(.first) .evp-bubble{border-top-left-radius:6px}
 .evp-row.out:not(.last) .evp-bubble{border-bottom-right-radius:6px}.evp-row.out:not(.first) .evp-bubble{border-top-right-radius:6px}
 .evp-row.in.last .evp-bubble{border-bottom-left-radius:5px}.evp-row.out.last .evp-bubble{border-bottom-right-radius:5px}
+.evp-sim{font-size:10px;font-weight:600;color:#6e6e73;margin:2px 4px 0;letter-spacing:.02em}
 .evp-time{font-size:10.5px;color:#8e8e93;margin:2px 4px 0}
 .evp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .evp-flag-risk .evp-bubble{outline:2px solid #e03131;outline-offset:2px}
@@ -149,16 +150,17 @@ def render_iphone_chat(model, analysis_mode=False, show_caption=True):
         if model["is_group"] and not m["outgoing"]:
             colour, init = colours.get(m["speaker"], ("#8e8e93", "?"))
             slot = '<div class="evp-slot">' + (_avatar(m["speaker"], colour, init) if m["show_avatar"] else "") + "</div>"
-        spoken = f'{E(m["speaker"])} said:'
+        spoken = f'{E(m["speaker"])} said' + (f" ({E(m['simulated'])}):" if m.get("simulated") else ":")
         note = ""
         if analysis_mode and m["annotations"]:
             note = _chips(m["annotations"])
+        sim = f'<div class="evp-sim">✦ {E(m["simulated"])}</div>' if m.get("simulated") else ""
         time = f'<div class="evp-time">{E(m["time_label"])}</div>' if m["last_in_run"] else ""
         current = ' aria-current="true"' if m["selected"] else ""
         rows.append(
             f'<div class="{" ".join(c for c in classes if c)}" data-index="{m["index"]}"{current}>{slot}'
             f'<div class="evp-col"><div class="evp-bubble"><span class="evp-sr">{spoken} </span>{E(m["text"])}</div>'
-            f'{note}{time}</div></div>')
+            f'{sim}{note}{time}</div></div>')
 
     if not messages:
         rows.append('<div class="evp-date">No messages yet</div>')

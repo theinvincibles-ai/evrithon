@@ -126,3 +126,14 @@ class Scenario(BaseModel):
         if len(value) < 2:
             raise ValueError("a scenario needs at least 2 choices")
         return value
+
+
+# ---------------- Practice chat: simulated classmates ----------------
+
+class SimReply(BaseModel):
+    speaker: str
+    text: str
+
+
+class ClassmateReplies(BaseModel):
+    replies: List[SimReply]
