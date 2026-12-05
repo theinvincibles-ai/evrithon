@@ -4,7 +4,7 @@ Environment: Python 3.13, Streamlit 1.68, google-genai 3.7. No Gemini key was av
 
 ## Automated tests
 Command: `python -m pytest tests`
-Result: **194 passed, 0 failed** (the original 145 are unchanged; 49 are new, see below).
+Result: **193 passed, 0 failed** (the original 145 are unchanged; 48 are new, see below).
 
 | File | Tests | Covers |
 |---|---|---|
