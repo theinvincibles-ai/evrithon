@@ -4,7 +4,7 @@ Environment: Python 3.13, Streamlit 1.68, google-genai 3.7. No Gemini key was av
 
 ## Automated tests
 Command: `python -m pytest tests`
-Result: **200 passed, 0 failed** (the original 145 are unchanged; 55 are new, see below).
+Result: **213 passed, 0 failed** (the original 145 are unchanged; 68 are new, see below).
 
 | File | Tests | Covers |
 |---|---|---|
@@ -42,7 +42,7 @@ No page showed an exception.
 - All five Toolbox pages (New UI) with their example and main button, at 1280 and 390 px: no exceptions, no overflow.
 - Keyboard only: Tab reaches "Open this case", Enter opens it, Tab reaches the message box, typing and Enter sends a message.
 - Classic UI vs the saved baseline screenshots: the five Toolbox screens match pixel for pixel in the main area; the Case Studio screens differ only by the new sidebar "Interface" switch.
-- Switching New UI and Classic UI back and forth keeps the case.
+- (Removed) The New UI is now the only interface.
 
 - Reworked stages: all nine examples through all six stages at 1440 px, and two at 390 px: app name bar present, a "From the last stage" strip on every stage, no exceptions, no overflow.
 

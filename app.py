@@ -10,10 +10,8 @@ import streamlit as st
 import config
 from services.llm_provider import health_check
 from ui import styles_new
-from views import case_page, context_page, empathy_page, mirror_page, mutation_page, ripple_page, theme
-from views_new import case_studio, tools
-
-UI_OPTIONS = ["New UI", "Classic UI"]
+from views import theme
+from views_new import case_studio, info, tools
 
 st.set_page_config(page_title="Evrithon", page_icon="🌊", layout="wide")
 theme.inject()
@@ -34,11 +32,6 @@ def run_accuracy_check():
 def sidebar():
     with st.sidebar:
         st.markdown(theme.brand(), unsafe_allow_html=True)
-        st.segmented_control("Interface", UI_OPTIONS, default="New UI", key="ui_choice",
-                             help="Switch any time. Your case stays exactly where it is.")
-        if st.session_state.get("ui_choice") is None:   # clicking the selected option again clears it
-            st.session_state["ui_choice"] = "New UI"
-
         has_key = bool(config.get_api_key())
         st.toggle("Use offline mode (no AI)", key="force_offline",
                   help="Turn this on to show how Evrithon works without internet or AI.")
@@ -67,8 +60,7 @@ def sidebar():
         if st.button("🧹 Clear session", use_container_width=True,
                      help="Wipe everything you typed and all results from this session."):
             for key in list(st.session_state.keys()):
-                if key != "ui_choice":   # keep the chosen interface
-                    del st.session_state[key]
+                del st.session_state[key]
             st.session_state["just_cleared"] = True
             st.rerun()
         if st.session_state.get("accuracy_report"):
@@ -82,22 +74,25 @@ def sidebar():
 
 sidebar()
 
-new_ui = st.session_state.get("ui_choice", "New UI") == "New UI"
-if new_ui:
-    styles_new.inject()
-case_screen = case_studio.show if new_ui else case_page.show
-
-t = tools if new_ui else None
+styles_new.inject()
 pages = {
-    "Case Studio": [st.Page(case_screen, title="Case Studio", icon="🧭", url_path="case", default=True)],
+    "Explore": [st.Page(case_studio.show, title="Case Studio", icon="🧭", url_path="case", default=True)],
     "Toolbox (explore each tool)": [
-        st.Page(t.context if t else context_page.show, title="Context Intelligence", icon="🔍", url_path="context"),
-        st.Page(t.ripple if t else ripple_page.show, title="Ripple Simulator", icon="🌊", url_path="ripple"),
-        st.Page(t.rumour if t else mutation_page.show, title="Rumour Mutation Tracker", icon="🧬", url_path="rumour"),
-        st.Page(t.mirror if t else mirror_page.show, title="AI Integrity Mirror", icon="🪞", url_path="mirror"),
-        st.Page(t.empathy if t else empathy_page.show, title="Empathy & Repair Studio", icon="💛", url_path="empathy"),
+        st.Page(tools.context, title="Context Intelligence", icon="🔍", url_path="context"),
+        st.Page(tools.ripple, title="Ripple Simulator", icon="🌊", url_path="ripple"),
+        st.Page(tools.rumour, title="Rumour Mutation Tracker", icon="🧬", url_path="rumour"),
+        st.Page(tools.mirror, title="AI Integrity Mirror", icon="🪞", url_path="mirror"),
+        st.Page(tools.empathy, title="Empathy & Repair Studio", icon="💛", url_path="empathy"),
+    ],
+    "Learn more": [
+        st.Page(info.about, title="About Evrithon", icon="ℹ️", url_path="about"),
+        st.Page(info.how_to, title="How to use it", icon="📖", url_path="how-to"),
+        st.Page(info.safety, title="Safety and Trust", icon="🛡️", url_path="safety"),
+        st.Page(info.support, title="Help and Support", icon="🆘", url_path="help"),
     ],
 }
-if new_ui:
-    styles_new.appbar()
+styles_new.appbar()
 st.navigation(pages).run()
+st.divider()
+st.caption("Evrithon is a learning tool, not a crisis service. If someone is in danger, tell a trusted adult or call 112 (India). "
+           "Use made-up names. Nothing you type is saved.")

@@ -1,4 +1,4 @@
-"""Switching between New UI and Classic UI keeps the case (AppTest, offline mode)."""
+"""The app (New UI only) runs, starts cases and walks every stage (AppTest, offline mode)."""
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -18,23 +18,18 @@ def _start(at):
     return at.run()
 
 
-def test_new_ui_is_default_and_runs():
+def test_app_runs_with_the_new_ui_only():
     at = _app()
     assert not at.exception
-    assert at.session_state["ui_choice"] == "New UI"
+    assert "ui_choice" not in at.session_state
+    assert not [w for w in at.sidebar.get("button_group")]      # the Interface switch is gone
 
 
-def test_switch_keeps_case_and_step():
+def test_clear_session_keeps_working():
     at = _start(_app())
-    assert not at.exception and at.session_state["case"]["conversation"] == CHAT
-    case_before = at.session_state["case"]
-    for choice in ("Classic UI", "New UI", "Classic UI"):
-        at.sidebar.get("button_group")[0].set_value(choice)
-        at.run()
-        assert not at.exception, choice
-        assert at.session_state["case"] is case_before or at.session_state["case"]["conversation"] == CHAT
-        assert at.session_state["case_step"] == 0
-        assert at.session_state["ui_choice"] == choice
+    [b for b in at.sidebar.button if "Clear session" in b.label][0].click()
+    at.run()
+    assert not at.exception and at.session_state.get("case") is None
 
 
 def test_view_as_does_not_change_analysis():
@@ -49,17 +44,13 @@ def test_view_as_does_not_change_analysis():
     assert flags == again
 
 
-def test_all_six_stages_run_in_both_uis():
-    for ui in ("New UI", "Classic UI"):
-        at = _app()
-        at.sidebar.get("button_group")[0].set_value(ui)
+def test_all_six_stages_run():
+    at = _start(_app())
+    assert not at.exception
+    for step in range(1, 6):
+        at.session_state["case_step"] = step
         at.run()
-        at = _start(at)
-        assert not at.exception, ui
-        for step in range(1, 6):
-            at.session_state["case_step"] = step
-            at.run()
-            assert not at.exception, (ui, step, [e.value for e in at.exception])
+        assert not at.exception, (step, [e.value for e in at.exception])
 
 
 def test_home_cards_start_each_demo_case_with_its_viewer():

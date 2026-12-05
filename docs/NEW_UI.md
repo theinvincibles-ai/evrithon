@@ -1,4 +1,6 @@
-# The two interfaces: New UI and Classic UI
+# The interface (New UI is now the only interface)
+
+> Update: the sidebar switch and the Classic UI screens were removed from the app. The old `views/*_page.py` files stay only because the New UI reuses their helpers. Everything below about "Classic" is history.
 
 Evrithon has **one set of logic and two ways to look at it**. The sidebar switch "Interface" changes only the look.
 Your case (chat, results, choices) stays when you switch.
@@ -51,3 +53,6 @@ Context Intelligence, Rumour Tracker, AI Mirror and Empathy. Busy AI answers are
 
 ## Your typed message flows through every stage
 When you type a message in the phone, the whole case is analysed again on "original chat + what you typed" (pretend classmate replies are left out). If the coach finds your message worrying, Trace, Evolve, Question, Repair and the Report all follow it: you become the sender, the person you replied to is the target, and it is the message that is retold, tested and rewritten kindly. Tests: `tests/test_typed_flows_through.py`.
+
+## Learn more pages
+The sidebar menu has three groups: **Explore** (Case Studio), **Toolbox** (5 tools) and **Learn more** (About Evrithon, How to use it, Safety and Trust, Help and Support). The pages are in `views_new/info.py`. They are plain text, with no AI and no forms, and no team or contact details. Every page ends with a footer reminding that Evrithon is a learning tool, not a crisis service. First-time visitors see a one-time "New here?" card on the home screen.

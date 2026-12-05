@@ -39,6 +39,16 @@ def _start(demo):
     st.rerun()
 
 
+def welcome():
+    """A one-time card for first-time visitors. 'Got it' hides it for this session."""
+    if st.session_state.get("welcomed"):
+        return
+    with st.container(border=True):
+        st.markdown("**New here?** Pick a made-up story below, or open *Bring your own conversation*. "
+                    "Use the sidebar menu **Learn more** for About, How to use it, Safety and Trust, and Help and Support.")
+        st.button("Got it", key="welcome_ok", on_click=lambda: st.session_state.update(welcomed=True))
+
+
 def show():
     st.markdown("<div class='evr-hero'><h1>What really happened here, and what could happen next?</h1></div>",
                 unsafe_allow_html=True)
@@ -47,6 +57,7 @@ def show():
     st.markdown(theme.badge("AI reads and explains") + " " + theme.badge("Rules do the numbers", "rules") + " "
                 + theme.badge("Nothing is saved", "warm"), unsafe_allow_html=True)
     st.write("")
+    welcome()
     demos = case_page.demo_cases()
     for start in range(0, len(demos), 3):
         for col, demo in zip(st.columns(3), demos[start:start + 3]):
