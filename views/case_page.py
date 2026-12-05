@@ -13,11 +13,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from core import case as casekit
+from core import case_flow
 from core.schemas import CATEGORIES
-from engines.context_analyzer import analyse
-from engines.empathy_repair import rewrite
-from engines.integrity_mirror import DEFAULT_QUESTION, run_mirror
-from engines.mutation_tracker import explain, track
 from engines.ripple_simulator import EXTRA_ACTIONS, PRIMARY_ACTIONS, build_network, simulate
 from services.local_fallback import split_messages
 from views import theme
@@ -64,13 +61,11 @@ def start_screen():
     st.caption("Use made-up names. Phone numbers, emails, links and IDs are hidden before anything is analysed.")
     if st.button("Start the case", type="primary"):
         with st.spinner("Reading the conversation..."):
-            outcome = analyse(st.session_state.get("case_text", ""), st.session_state.get("case_ctx", ""), provider())
-        if not outcome.ok:
+            case, outcome = case_flow.start_case(st.session_state.get("case_text", ""), st.session_state.get("case_ctx", ""),
+                                                 st.session_state.get("case_other", ""), provider())
+        if case is None:
             st.error(outcome.message)
             return
-        case = casekit.new_case(st.session_state["case_text"], st.session_state.get("case_ctx", ""))
-        case["analysis"] = outcome
-        case["other_side"] = st.session_state.get("case_other", "")
         st.session_state["case"] = case
         st.session_state["case_step"] = 0
         st.rerun()
@@ -107,9 +102,7 @@ def step_header(tag, title, badge_html):
 
 def get_settings(case):
     """Ripple settings made from the signals (step 2), with the student's own tweaks on top."""
-    signals = casekit.signals_from(case["analysis"].result)
-    settings, reasons = casekit.ripple_settings_from(signals, seed=int(case.get("seed", 7)))
-    return settings, reasons
+    return case_flow.ripple_settings(case)
 
 
 # ---------------------------------------------------------------- the five steps
@@ -209,9 +202,7 @@ def step_trace(case):
 
 def step_evolve(case):
     messages = split_messages(case["conversation"])
-    if "versions" not in case:
-        case["versions"] = casekit.extract_rumour_versions(messages)
-    versions = case["versions"]
+    versions = case_flow.ensure_versions(case)
     step_header("Rumour from your case", "How did the story change as it travelled?",
                 theme.badge("Code comparison + AI explanation", "rules"))
     st.warning("⚠️ Comparing versions is **not fact-checking**. A story changing doesn't prove it true or false.")
@@ -232,13 +223,10 @@ def step_evolve(case):
         nav(2, "Check the AI itself")
         return
 
-    tracking = track(versions)
-    case["tracking"] = tracking
-    cache_key = tuple(versions)
-    if case.get("rumour_key") != cache_key:
+    tracking = case_flow.track_rumour(case)
+    if case_flow.rumour_needs_explaining(case):
         with st.spinner("Explaining the changes..."):
-            case["rumour_outcome"] = explain(tracking, provider())
-        case["rumour_key"] = cache_key
+            case_flow.explain_rumour(case, provider())
     outcome = case["rumour_outcome"]
 
     columns = st.columns(min(len(versions), 4))
@@ -278,8 +266,7 @@ def step_question(case):
     st.write("We turn the two sides of your case into two accounts, then ask the same question about each, "
              "in separate runs with the same rules and settings. This is an experiment, not proof of bias.")
     sender = casekit.main_sender(messages)
-    if "mirror_a" not in case:
-        case["mirror_a"] = casekit.account_from_speaker(messages, sender) if sender else ""
+    case_flow.ensure_mirror_account(case)
     c1, c2 = st.columns(2)
     name_a = c1.text_input("Side A's name", value=sender or "", key="cs_na")
     case["mirror_a"] = c1.text_area("Side A's account (from the chat)", value=case["mirror_a"], height=150, key="cs_ma")
@@ -289,7 +276,7 @@ def step_question(case):
                                       help="Write how the other person might tell it. Use made-up details.")
     if st.button("Run the experiment", type="primary"):
         with st.spinner("Asking the AI about each account separately..."):
-            case["mirror"] = run_mirror(case["mirror_a"], case["other_side"], DEFAULT_QUESTION, provider(), name_a, name_b)
+            case_flow.run_case_mirror(case, name_a, name_b, provider())
     mirror = case.get("mirror")
     if mirror is not None:
         if not mirror.ok:
@@ -305,10 +292,9 @@ def step_repair(case):
     signals = casekit.signals_from(analysis)
     step_header("Empathy and repair", "Say it without the sting", theme.badge("AI rewrite, safety-checked", "warm"))
     picks = casekit.messages_to_repair(messages)
-    if not case["rewrites"] and picks:
+    if case_flow.rewrites_needed(case):
         with st.spinner("Writing kinder versions..."):
-            case["rewrites"] = [rewrite(text, provider()) for _, text in picks]
-            case["rewrite_sources"] = picks
+            case_flow.make_rewrites(case, provider())
     if not picks:
         st.info("No hurtful messages were found to rewrite. Practise with the story below instead.")
     for (speaker, text), outcome in zip(case.get("rewrite_sources", []), case["rewrites"]):
