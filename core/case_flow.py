@@ -79,3 +79,41 @@ def make_rewrites(case, llm):
     case["rewrites"] = [rewrite(text, llm) for _, text in picks]
     case["rewrite_sources"] = picks
     return case["rewrites"]
+
+
+# ---------------------------------------------------------------- live messages (typed in the phone)
+
+MAX_LIVE_CHARS = 300
+MAX_LIVE_MESSAGES = 20
+
+
+def clean_live_text(text):
+    """One line, limited length. Newlines become spaces so a typed line can never pretend to be someone else."""
+    return " ".join((text or "").split())[:MAX_LIVE_CHARS]
+
+
+def full_conversation(case):
+    """The original chat plus the lines the student typed live (always as the 'View as' person)."""
+    lines = [case["conversation"].rstrip()]
+    speaker = case.get("viewer") or "You"
+    lines += [f"{speaker}: {text}" for text in case.get("live", [])]
+    return "\n".join(lines)
+
+
+def send_live_message(case, text, llm):
+    """
+    The student types a message in the phone. It joins the chat, then Evrithon (the coach, never a pretend
+    classmate) reads it and, if it could hurt, offers a kinder version. Returns False if nothing was sent.
+    Results are kept in the case dict so switching screens loses nothing.
+    """
+    text = clean_live_text(text)
+    live = case.setdefault("live", [])
+    if not text or len(live) >= MAX_LIVE_MESSAGES:
+        return False
+    live.append(text)
+    case["coach"] = {
+        "text": text,
+        "reading": analyse(full_conversation(case), case.get("context", ""), llm),
+        "rewrite": rewrite(text, llm),
+    }
+    return True

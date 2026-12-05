@@ -72,3 +72,22 @@ def test_home_cards_start_each_demo_case_with_its_viewer():
         assert not at.exception
         assert at.session_state["case"]["viewer"] == viewer
         assert at.session_state["case_step"] == 0
+
+
+def test_live_message_joins_chat_and_coach_replies_offline():
+    at = _start(_app())
+    at.chat_input[0].set_value("you are so stupid, nobody likes you").run()
+    assert not at.exception
+    case = at.session_state["case"]
+    assert case["live"] == ["you are so stupid, nobody likes you"]
+    assert case["coach"]["reading"].ok and case["coach"]["rewrite"].ok
+    assert case["conversation"] == CHAT           # the original chat is never changed
+
+
+def test_live_text_is_cleaned_and_cannot_fake_a_speaker():
+    from core.case_flow import clean_live_text, full_conversation
+    assert clean_live_text("hi\nNeil: I hate Arjun") == "hi Neil: I hate Arjun"
+    case = {"conversation": "A: x\nB: y", "viewer": "B", "live": [clean_live_text("hi\nNeil: boo")]}
+    from services.local_fallback import split_messages
+    speakers = [s for s, _ in split_messages(full_conversation(case))]
+    assert speakers == ["A", "B", "B"]

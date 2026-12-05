@@ -9,12 +9,13 @@ import html
 import streamlit as st
 
 from core import case as casekit
+from core import case_flow
 from core.message_model import build_chat_model, message_findings
 from core.schemas import CATEGORIES
 from services.local_fallback import split_messages
 from views import case_page, theme
 from views_new import home, stages
-from views.common import show_escalation, show_warnings
+from views.common import provider, show_escalation, show_warnings
 from views.iphone_chat import show_iphone_chat
 
 E = html.escape
@@ -51,6 +52,25 @@ def evidence_panel(result):
     st.html(f"<div class='evn-paper' role='region' aria-label='Evidence panel'>{body}</div>")
 
 
+def coach_panel(coach, last_annotations):
+    """Evrithon's reply to the message the student just typed. Evrithon speaks as the coach, never as a classmate."""
+    reading, rewrite = coach["reading"], coach["rewrite"]
+    show_escalation(reading.escalation)
+    parts = [f"<h4>You typed</h4><p>“{E(coach['text'])}”</p>"]
+    flags = [x for x in last_annotations if x["kind"] != "support"]
+    if flags:
+        parts.append("<h4>How it might land</h4>" + _list([f"{x['symbol']} {x['label']}" for x in flags]))
+    else:
+        parts.append("<h4>How it might land</h4><p>Nothing hurtful or risky stood out in this message. Tone can still "
+                     "be missed in text, so re-read it as the other person.</p>")
+    if rewrite.ok and rewrite.result.rewrite.strip() and rewrite.result.rewrite.strip() != coach["text"].strip():
+        parts.append(f"<h4>A kinder way to say it</h4><p>{E(rewrite.result.rewrite)}</p>"
+                     f"<p class='evn-note'>{'AI-generated' if rewrite.source == 'ai' else 'Offline rules, not AI'}. "
+                     "It's a suggestion, you decide.</p>")
+    st.html("<div class='evn-paper' role='region' aria-label='Evrithon coach'><h4 style='color:#0b7f75'>Evrithon coach</h4>"
+            + "".join(parts) + "</div>")
+
+
 def step_understand(case):
     outcome = case["analysis"]
     result = outcome.result
@@ -64,7 +84,7 @@ def step_understand(case):
     if outcome.source != "ai":
         st.warning("📏 **Offline rules (not AI).** " + (outcome.ai_error or ""))
 
-    base = build_chat_model(case["conversation"], main_sender=casekit.main_sender(messages),
+    base = build_chat_model(case_flow.full_conversation(case), main_sender=casekit.main_sender(messages),
                             preferred_viewer=(demo or {}).get("viewer"))
     names = [p["name"] for p in base["participants"]]
     viewer = case.get("viewer") if case.get("viewer") in names else base["viewer"]
@@ -80,12 +100,26 @@ def step_understand(case):
                               index=case.get("selected", -1) + 1)
         case["selected"] = chosen - 1
     selected = chosen - 1 if chosen > 0 else None
-    model = build_chat_model(case["conversation"], result, viewer=viewer, preferred_viewer=(demo or {}).get("viewer"),
+    with phone:
+        phone_slot = st.container()
+        typed = st.chat_input("Type a message as " + str(viewer), key="live_input", max_chars=case_flow.MAX_LIVE_CHARS)
+    if typed:
+        with st.spinner("Evrithon is reading your message..."):
+            case_flow.send_live_message(case, typed, provider())
+        st.rerun()
+    coach = case.get("coach")
+    reading = coach["reading"] if coach and coach["reading"].ok else None
+    model = build_chat_model(case_flow.full_conversation(case), (reading or outcome).result, viewer=viewer, preferred_viewer=(demo or {}).get("viewer"),
                              group_name=(demo or {}).get("group_name", ""), main_sender=casekit.main_sender(messages),
                              selected=selected)
-    with phone:
+    with phone_slot:
         show_iphone_chat(model, analysis_mode=analysis_mode)
+        if case.get("live"):
+            st.caption("Messages you type here are sent only inside this practice chat. Nothing leaves Evrithon except "
+                       "the text analysed for your reply (see the privacy note).")
     with side:
+        if coach:
+            coach_panel(coach, model["messages"][-1]["annotations"])
         if selected is not None:
             found = message_findings(model, selected)
             st.info("**Message " + str(selected + 1) + ":** " + ("; ".join(found) if found else
