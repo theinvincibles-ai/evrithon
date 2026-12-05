@@ -13,3 +13,10 @@
 - **Not a crisis service.** It shows help information but cannot contact anyone.
 - **Gemini data handling:** in live mode the (privacy-filtered) text goes to Google. Check Google's terms for your key's plan (free-tier data may be used to improve Google products).
 - **Case Studio hand-offs are simple rules.** The rumour retellings are found by shared words, so a rumour that is rephrased a lot may not be matched (you can edit or add versions by hand). "Side B" of the AI Mirror is a story that you write or that comes with the demo case; the app does not invent the other person's side. The "better plan" in the report is one fixed plan (verify, report, tell an adult, support), not advice tailored to a real situation.
+
+## New UI (iPhone) limits
+- Phone times are illustrative (unless the chat line has a real time). The phone frame is only a picture.
+- Chips come from the analysis and from fixed word rules, so some unkind messages get no chip.
+- Pretend classmates are made up and always labelled; they are not a prediction of real behaviour.
+- Typing in the phone uses Streamlit's message box under the phone, because the phone itself is a picture.
+- Not yet tested: live Gemini replies for the coach and classmates, a screen-reader pass, an automated contrast audit.

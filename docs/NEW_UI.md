@@ -1,0 +1,29 @@
+# The two interfaces: New UI and Classic UI
+
+Evrithon has **one set of logic and two ways to look at it**. The sidebar switch "Interface" changes only the look.
+Your case (chat, results, choices) stays when you switch.
+
+| | New UI (default) | Classic UI |
+|---|---|---|
+| Look | iPhone Messages chat, light "paper" evidence panels | The original dark cards |
+| Screens | `views_new/` | `views/` (unchanged from the first redesign) |
+| Shared logic | `core/case.py`, `core/case_flow.py`, `engines/`, `safety/`, `services/` | same |
+
+## What the New UI adds
+- **iPhone chat** (`views/iphone_chat.py`): the conversation drawn like Messages. Built from plain data made by
+  `core/message_model.py`. All text is escaped; the phone adds no scripts.
+- **View as:** choose whose messages are blue. This only changes the picture, never the messages or the analysis.
+- **Analysis toggle:** warning/support chips (each with a symbol *and* words) can be switched off.
+- **Evidence panel:** Observed evidence, Possible interpretations, Missing context, What cannot be concluded, Next steps.
+- **Practice chat:** type a message in the phone. It is read on its own, chips appear on it, and Evrithon the
+  coach says how it might land and offers a kinder version.
+- **Pretend classmates (optional switch):** one or two classmates already in the chat may reply. They are
+  always labelled ("AI-simulated" or "Practice reply (fixed, not AI)"), stay kind or neutral, pass the safety
+  filter, never speak as you, and are skipped when danger words are typed. Code: `engines/classmate_sim.py`.
+
+## Honest notes
+- Times on the phone are **illustrative** unless a line starts with a real time like `[4:12 PM] Neil: hello`.
+  They are never used as evidence.
+- The chips come from the analysis evidence (AI or offline rules) and from fixed word rules. Fixed rules cannot
+  catch every unkind message; no chip does not mean "fine".
+- The pretend classmates are made up. They are not real people and not a prediction of how real people react.

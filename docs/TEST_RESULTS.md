@@ -1,10 +1,10 @@
-# Test results (real runs, 2026-12-04, after the Case Studio redesign)
+# Test results (real runs, 2026-12-05, after the New UI (iPhone) redesign)
 
 Environment: Python 3.13, Streamlit 1.68, google-genai 3.7. No Gemini key was available in the test environment.
 
 ## Automated tests
 Command: `python -m pytest tests`
-Result: **145 passed, 0 failed**.
+Result: **176 passed, 0 failed** (the original 145 are unchanged; 31 are new, see below).
 
 | File | Tests | Covers |
 |---|---|---|
@@ -17,6 +17,10 @@ Result: **145 passed, 0 failed**.
 | test_safety.py | 10 | Privacy hiding; empty/long input; injection detected not obeyed; escalation levels; output filter; real-quote evidence rule |
 | test_case.py | 15 | Case hand-offs: signals → simulation setup (values and ordering), rumour versions pulled from the chat, target name, main sender and account, messages to repair, matching practice story, chat colouring, better plan lowers risk for all 3 demo cases, report numbers and download text, full offline pipeline for each demo case, user text escaped in HTML |
 | test_end_to_end.py | 8 | All five modules offline; raw text never logged or printed; nothing written to disk; no print/logging/file-write code; no key-like text in repo; simulation has no AI dependency |
+| test_message_model.py | 12 | Chat order and speakers, real vs illustrative times, grouping, default "View as", chips on the right messages, "ok lol" is not support, viewer never changes the analysis, typed-message findings, common unkind phrases |
+| test_iphone_chat.py | 6 | Chips only in analysis mode, script/HTML injection escaped (text, speaker, group name), nothing hardcoded, screen-reader roles, selected message |
+| test_ui_switch.py | 7 | New UI default; switching UIs keeps the case and step; all six stages run in both UIs; home cards start each demo with its viewer; live message joins the chat and the coach replies; typed text cannot fake a speaker |
+| test_classmate_sim.py | 6 | Replies only from people in the chat and never the student; offline replies labelled "not AI"; unsafe/unknown/too-long AI replies dropped; none when danger words typed; none when nobody can reply |
 
 Bugs found and fixed by these tests: output filter missed "is clearly depressed"; evidence quotes were being wrongly blanked by the filter; story edits in the simulator were path-dependent (now per forwarder).
 
@@ -29,3 +33,15 @@ No page showed an exception.
 - Live Gemini responses with a real key (see docs/DEPLOY.md step 7).
 - Deployment on Streamlit Cloud.
 - Accuracy of AI or offline detection: **no accuracy figure is claimed**; the 30-scenario dataset checks expected behaviour only.
+
+
+## New UI browser checks (real Chromium, offline mode, 2026-12-05)
+- Full six-stage journey for all three demo cases at 1440 and 1280 px, and for the Trip Group at 768 and 390 px: no exceptions, no horizontal overflow.
+- All five Toolbox pages (New UI) with their example and main button, at 1280 and 390 px: no exceptions, no overflow.
+- Keyboard only: Tab reaches "Open this case", Enter opens it, Tab reaches the message box, typing and Enter sends a message.
+- Classic UI vs the saved baseline screenshots: the five Toolbox screens match pixel for pixel in the main area; the Case Studio screens differ only by the new sidebar "Interface" switch.
+- Switching New UI and Classic UI back and forth keeps the case.
+
+## Not tested
+Live Gemini with a real key (including the coach and classmate replies) and the Streamlit Community Cloud deploy.
+A full screen-reader pass and an automated contrast audit were also not run.

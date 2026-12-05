@@ -49,6 +49,7 @@ See [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## More documents
 
+- [docs/NEW_UI.md](docs/NEW_UI.md) - the New UI (iPhone chat) and the Classic UI, and how they share one set of logic
 - [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) - every file explained in plain language (read this before presenting!)
 - [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) - 4-minute demo, presentation and video outline
 - [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) - real test results

@@ -22,7 +22,7 @@ Extra proof for judges: load **The Game Chat** and **The Quiet Classmate** (show
 4. Which part is AI vs code (table from the Home page).
 5. The Case Studio flow (one story, five steps) and the Ripple Simulator rules + screenshot.
 6. Safety and responsible AI: privacy hiding, injection defence, output filter, escalation, offline mode, honest limits.
-7. Testing: 145 automated tests + 30-scenario dataset (use real numbers from docs/TEST_RESULTS.md).
+7. Testing: 176 automated tests + 30-scenario dataset (use real numbers from docs/TEST_RESULTS.md).
 8. Limits and what we'd do next (real users with teachers, more languages, school counsellor review).
 9. Impact and thank you.
 

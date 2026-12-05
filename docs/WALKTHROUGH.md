@@ -39,11 +39,16 @@ One chat becomes one story. `core/case.py` holds the **hand-offs** (plain Python
 | `engines/integrity_mirror.py` | Module D: two separate AI calls with the same question; code counts "sure" words and blame names. | `CERTAIN` / `HEDGE` lists |
 | `engines/empathy_repair.py` | Module E: instructions for rewriting, perspective questions and new stories. | The task texts |
 | `visualizations/network_view.py` | Draws the network with Plotly (colours = who saw/forwarded/changed it). | Node colours |
-| `views/*_page.py` | The Toolbox screens, one per engine. | Labels |
+| `views/*_page.py` | The Classic UI screens (Case Studio and Toolbox), one per engine. | Labels |
+| `views/iphone_chat.py` | Draws the iPhone Messages chat as safe HTML. | Colours, sizes |
+| `core/message_model.py` | Turns a chat into plain data for the phone: people, grouping, times, chips. No drawing, no AI. | Chip names and symbols |
+| `core/case_flow.py` | The "what happens when" steps of a case (rumour check, mirror, rewrites, live messages), used by both UIs. | Limits like 300 characters |
+| `engines/classmate_sim.py` | The labelled pretend classmates and their safety rules. | `SIM_TASK` |
+| `views_new/*.py`, `ui/styles_new.py` | The New UI screens and styles. | Layout |
 | `data/demo_scenarios.json` | One-click made-up examples. | Add your own |
 | `data/scenarios.json` | Practice "what would you do?" stories. | Add a story |
 | `data/validation_dataset.json` | 30 made-up test cases (5 each: friendly, harassment, exclusion, rumour, ambiguous, opposing). | - |
-| `tests/` | 145 automated checks (see docs/TEST_RESULTS.md). `fakes.py` is a pretend AI used for testing. | Add a test |
+| `tests/` | 176 automated checks (see docs/TEST_RESULTS.md). `fakes.py` is a pretend AI used for testing. | Add a test |
 
 ## The Ripple Simulator rules (say these out loud in the demo)
 1. The Sender sends the message to You and a few classmates (step 1).
