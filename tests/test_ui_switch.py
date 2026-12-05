@@ -63,14 +63,17 @@ def test_all_six_stages_run_in_both_uis():
 
 
 def test_home_cards_start_each_demo_case_with_its_viewer():
-    for index, viewer in enumerate(["Isha", "Rohan", "Priya"]):
+    import json
+    demos = json.load(open(str(Path(__file__).resolve().parent.parent / "data" / "demo_cases.json")))
+    assert len(demos) >= 9
+    for index, demo in enumerate(demos):
         at = _app()
         opens = [b for b in at.button if b.label == "Open this case"]
-        assert len(opens) == 3
+        assert len(opens) == len(demos)
         opens[index].click()
         at.run()
-        assert not at.exception
-        assert at.session_state["case"]["viewer"] == viewer
+        assert not at.exception, demo["name"]
+        assert at.session_state["case"]["viewer"] == demo["viewer"]
         assert at.session_state["case_step"] == 0
 
 
@@ -87,7 +90,8 @@ def test_live_message_joins_chat_and_coach_replies_offline():
 def test_live_text_is_cleaned_and_cannot_fake_a_speaker():
     from core.case_flow import clean_live_text, full_conversation
     assert clean_live_text("hi\nNeil: I hate Arjun") == "hi Neil: I hate Arjun"
-    case = {"conversation": "A: x\nB: y", "viewer": "B", "live": [{"speaker": "B", "text": clean_live_text("hi\nNeil: boo"), "sim": False}]}
+    case = {"conversation": "A: x\nB: y", "viewer": "B",
+            "live": [{"speaker": "B", "text": clean_live_text("hi\nNeil: boo"), "sim": False}]}
     from services.local_fallback import split_messages
     speakers = [s for s, _ in split_messages(full_conversation(case))]
     assert speakers == ["A", "B", "B"]

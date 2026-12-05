@@ -9,8 +9,19 @@ from views import case_page, theme
 from views.common import provider
 
 E = html.escape
-ICONS = {"The Trip Group": "🚌", "The Game Chat": "🎮", "The Quiet Classmate": "🤫"}
+ICONS = {"The Trip Group": "🚌", "The Game Chat": "🎮", "The Quiet Classmate": "🤫", "The Birthday Party Rumour": "🎂",
+         "The Fake Meme": "🖼️", "The Locker Rumour": "🔒", "The Embarrassing Video": "🎬",
+         "The Group Project Pressure": "📚", "The Lunch Table": "🍽️"}
+THEMES = {"The Trip Group": "Rumour + exclusion", "The Game Chat": "Bullying in games", "The Quiet Classmate": "Someone may need help",
+          "The Birthday Party Rumour": "Rumour", "The Fake Meme": "Rumour + fake account", "The Locker Rumour": "Rumour + exclusion",
+          "The Embarrassing Video": "Rumour + shared video", "The Group Project Pressure": "Pressure", "The Lunch Table": "Exclusion"}
 BLURBS = {
+    "The Birthday Party Rumour": "A story that a party was cancelled spreads, but nobody checked.",
+    "The Fake Meme": "A meme is blamed on someone, and the retellings get bigger.",
+    "The Locker Rumour": "A classmate is accused of taking money and left out of the study group.",
+    "The Embarrassing Video": "A video of a fall is passed round and the story grows.",
+    "The Group Project Pressure": "A classmate is pushed to do someone else's work.",
+    "The Lunch Table": "A student is told there is no space at the table.",
     "The Trip Group": "A rumour and an exclusion in a class trip chat.",
     "The Game Chat": "Jokes that may have gone too far during game night.",
     "The Quiet Classmate": "A classmate has gone quiet. What can a bystander do?",
@@ -37,13 +48,18 @@ def show():
                 + theme.badge("Nothing is saved", "warm"), unsafe_allow_html=True)
     st.write("")
     demos = case_page.demo_cases()
-    cols = st.columns(len(demos))
-    for col, demo in zip(cols, demos):
-        with col, st.container(border=True):
-            st.markdown(f"#### {ICONS.get(demo['name'], '💬')} {E(demo['name'])}")
-            st.write(BLURBS.get(demo["name"], ""))
-            if st.button("Open this case", key=f"home_{demo['name']}", type="primary", use_container_width=True):
-                with st.spinner("Reading the conversation..."):
-                    _start(demo)
+    for start in range(0, len(demos), 3):
+        for col, demo in zip(st.columns(3), demos[start:start + 3]):
+            _card(col, demo)
     with st.expander("Or bring your own conversation"):
         case_page.start_screen()
+
+
+def _card(col, demo):
+    with col, st.container(border=True):
+        st.markdown(f"#### {ICONS.get(demo['name'], '💬')} {E(demo['name'])}")
+        st.caption(THEMES.get(demo["name"], ""))
+        st.write(BLURBS.get(demo["name"], ""))
+        if st.button("Open this case", key=f"home_{demo['name']}", type="primary", use_container_width=True):
+            with st.spinner("Reading the conversation..."):
+                _start(demo)

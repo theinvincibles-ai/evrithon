@@ -1,26 +1,74 @@
 [
- {
-  "name": "The Trip Group",
-  "conversation": "Kabir: making a new group for the trip\nNeil: don't add Arjun, he's so annoying\nKabir: ok lol\nNeil: I heard Arjun might have cheated in the maths test\nAnya: Arjun cheated in the maths test apparently\nZoya: Arjun was definitely caught cheating in the maths test, everyone knows. forward this to the class\nIsha: wait why are we leaving Arjun out?",
-  "context": "Class trip planning group chat.",
-  "other_side": "I'm Arjun. I found out the class made a trip group without me. I did not cheat in the maths test. I got a low mark because I was ill that week and the teacher knows. Now people are looking at me strangely and I don't know why Neil is saying this.",
-  "viewer": "Isha",
-  "group_name": "Class Trip Group"
- },
- {
-  "name": "The Game Chat",
-  "conversation": "Dev: you're so useless at this game\nSam: sorry, I'm still learning\nDev: shut up, nobody wants you on the team\nDev: seriously just quit, loser\nRohan: guys chill, it's just a game",
-  "context": "Online gaming chat between classmates.",
-  "other_side": "I'm Sam. I joined the team last week and I'm trying to get better. Dev keeps typing mean things every time I make a mistake and now other people stay quiet. I don't want to play anymore but I don't want to lose my friends.",
-  "viewer": "Rohan",
-  "group_name": "Game Night"
- },
- {
-  "name": "The Quiet Classmate",
-  "conversation": "Sana: honestly no one cares about me\nSana: I'm so alone these days\nPriya: hey, I care. want to talk at lunch?\nAman: lol drama",
-  "context": "Class group chat late at night.",
-  "other_side": "I'm Aman. I thought Sana was joking because she posts dramatic things sometimes, so I wrote lol. I didn't think it would upset anyone.",
-  "viewer": "Priya",
-  "group_name": "Class 8B"
- }
+  {
+    "name": "The Trip Group",
+    "conversation": "Kabir: making a new group for the trip\nNeil: don't add Arjun, he's so annoying\nKabir: ok lol\nNeil: I heard Arjun might have cheated in the maths test\nAnya: Arjun cheated in the maths test apparently\nZoya: Arjun was definitely caught cheating in the maths test, everyone knows. forward this to the class\nIsha: wait why are we leaving Arjun out?",
+    "context": "Class trip planning group chat.",
+    "other_side": "I'm Arjun. I found out the class made a trip group without me. I did not cheat in the maths test. I got a low mark because I was ill that week and the teacher knows. Now people are looking at me strangely and I don't know why Neil is saying this.",
+    "viewer": "Isha",
+    "group_name": "Class Trip Group"
+  },
+  {
+    "name": "The Game Chat",
+    "conversation": "Dev: you're so useless at this game\nSam: sorry, I'm still learning\nDev: shut up, nobody wants you on the team\nDev: seriously just quit, loser\nRohan: guys chill, it's just a game",
+    "context": "Online gaming chat between classmates.",
+    "other_side": "I'm Sam. I joined the team last week and I'm trying to get better. Dev keeps typing mean things every time I make a mistake and now other people stay quiet. I don't want to play anymore but I don't want to lose my friends.",
+    "viewer": "Rohan",
+    "group_name": "Game Night"
+  },
+  {
+    "name": "The Quiet Classmate",
+    "conversation": "Sana: honestly no one cares about me\nSana: I'm so alone these days\nPriya: hey, I care. want to talk at lunch?\nAman: lol drama",
+    "context": "Class group chat late at night.",
+    "other_side": "I'm Aman. I thought Sana was joking because she posts dramatic things sometimes, so I wrote lol. I didn't think it would upset anyone.",
+    "viewer": "Priya",
+    "group_name": "Class 8B"
+  },
+  {
+    "name": "The Birthday Party Rumour",
+    "conversation": "Rhea: I heard Meera's birthday party got cancelled because nobody said yes\nTanvi: Meera's party got cancelled because nobody wanted to come apparently\nJai: lol that's so sad\nTanvi: Meera's party was totally cancelled, nobody wanted to come, everyone knows she has no friends. forward this\nNisha: that doesn't sound right, did anyone ask Meera?",
+    "context": "Class 8 group chat the evening before a classmate's birthday.",
+    "other_side": "I'm Meera. My party is still on. A few people hadn't replied yet because they were away. Now classmates are messaging me to say sorry and I don't understand why. It feels like everyone is talking about me.",
+    "viewer": "Nisha",
+    "group_name": "Class 8A Chat"
+  },
+  {
+    "name": "The Fake Meme",
+    "conversation": "Dhruv: someone said Vikram posted a mean meme about Ms Rao\nAkash: Vikram posted a mean meme about Ms Rao apparently\nLeela: omg he's so stupid\nDhruv: Vikram is definitely getting suspended for the meme about Ms Rao, everyone knows. send this to everyone\nSara: has anyone actually seen the meme?",
+    "context": "Class group chat during the school day.",
+    "other_side": "I'm Vikram. I never posted any meme. Someone made a fake account with my name and photo. Now a teacher has called my parents and my friends are not talking to me. I feel really scared and don't know what to do.",
+    "viewer": "Sara",
+    "group_name": "Class 8C"
+  },
+  {
+    "name": "The Locker Rumour",
+    "conversation": "Kiran: I heard Tara took money from Leela's locker\nOmar: Tara took money from Leela's locker apparently\nKiran: you can't trust Tara, don't invite her to the study group\nOmar: Tara stole money from Leela's locker, everyone knows, spread the word\nMaya: wait, do we know that's true? Leela never said anything",
+    "context": "Study group chat for the maths exam.",
+    "other_side": "I'm Tara. I never touched anyone's locker. I was nowhere near it that day. Now I've been left out of the study group and I have exams coming up. I feel ashamed even though I did nothing.",
+    "viewer": "Maya",
+    "group_name": "Maths Study Group"
+  },
+  {
+    "name": "The Embarrassing Video",
+    "conversation": "Farah: I heard Mohan fell and cried in the canteen and someone filmed it\nVarun: Mohan fell and cried in the canteen apparently, the video is going round\nFarah: send it to the class before it's deleted\nVarun: Mohan fell, cried and begged the teacher in the canteen, everyone knows, spread the word\nIsha: please don't share it, that's really not ok",
+    "context": "Class group chat after lunch break.",
+    "other_side": "I'm Mohan. I slipped on a wet floor and hurt my knee. I did cry a little because it really hurt. Now there's a video and people are saying things that didn't happen. I don't want to come to school tomorrow.",
+    "viewer": "Isha",
+    "group_name": "Grade 8 Gossip"
+  },
+  {
+    "name": "The Group Project Pressure",
+    "conversation": "Ishaan: you have to do my part of the slides or else\nRhea: I already did my part, I can't do yours too\nIshaan: if you were really my friend you'd help, you owe me\nIshaan: prove it or I'll tell everyone you're lazy\nZain: Ishaan, that's not fair on Rhea",
+    "context": "Group project chat, deadline tomorrow.",
+    "other_side": "I'm Ishaan. I was behind because of football camp and I panicked about the deadline. I shouldn't have said those things to Rhea, I was stressed and didn't know how to ask for help.",
+    "viewer": "Zain",
+    "group_name": "Science Project"
+  },
+  {
+    "name": "The Lunch Table",
+    "conversation": "Pooja: you can't sit with us today\nNeha: yeah there's no space for you\nPooja: we're making a new group without Diya\nDiya: what did I do?\nAditi: guys, that's not nice, Diya can sit with me",
+    "context": "Group chat during lunch break.",
+    "other_side": "I'm Pooja. Diya told another friend something I shared in secret, so I got angry. I wanted to hurt her back and I didn't think about how it would feel to be left out.",
+    "viewer": "Aditi",
+    "group_name": "Lunch Crew"
+  }
 ]

@@ -26,6 +26,13 @@ def inject():
 
 MORE = """
 <style>
+.evn-appbar{display:flex;align-items:center;gap:12px;padding:8px 14px;margin:-10px 0 14px;border:1px solid #24415f;
+            border-radius:14px;background:linear-gradient(90deg,#112640,#0f2238)}
+.evn-appbar svg{width:34px;height:34px;flex-shrink:0}
+.evn-appbar b{font-family:'Space Grotesk',system-ui,sans-serif;font-size:1.25rem;letter-spacing:-.01em;color:#e6f0f7}
+.evn-appbar span{display:block;font-size:.78rem;color:#8fa7bd;margin-top:-2px}
+.evn-chain{background:#0f2238;border:1px solid #24415f;border-left:4px solid #2ec4b6;border-radius:10px;padding:8px 12px;margin:2px 0 12px;font-size:.88rem;color:#cfe0ee}
+.evn-chain b{color:#2ec4b6;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:2px}
 .evn-head{margin:4px 0 10px}
 .evn-tag{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#8fa7bd}
 .evn-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:6px 0 12px}
@@ -50,3 +57,10 @@ MORE = """
 
 def inject_more():
     st.markdown(MORE, unsafe_allow_html=True)
+
+
+def appbar():
+    """The app name and tagline at the top of every New UI page."""
+    from views import theme
+    st.markdown(f"<div class='evn-appbar' role='banner'>{theme.LOGO}<div><b>Evrithon</b>"
+                "<span>See the impact. Trace the spread. Choose a better response.</span></div></div>", unsafe_allow_html=True)

@@ -74,4 +74,6 @@ pages = {
         st.Page(t.empathy if t else empathy_page.show, title="Empathy & Repair Studio", icon="💛", url_path="empathy"),
     ],
 }
+if new_ui:
+    styles_new.appbar()
 st.navigation(pages).run()
