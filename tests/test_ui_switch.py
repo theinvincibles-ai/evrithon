@@ -47,3 +47,16 @@ def test_view_as_does_not_change_analysis():
     from core.message_model import build_chat_model
     again = [m["annotations"] for m in build_chat_model(CHAT, at.session_state["case"]["analysis"].result, viewer="Neil")["messages"]]
     assert flags == again
+
+
+def test_all_six_stages_run_in_both_uis():
+    for ui in ("New UI", "Classic UI"):
+        at = _app()
+        at.sidebar.get("button_group")[0].set_value(ui)
+        at.run()
+        at = _start(at)
+        assert not at.exception, ui
+        for step in range(1, 6):
+            at.session_state["case_step"] = step
+            at.run()
+            assert not at.exception, (ui, step, [e.value for e in at.exception])

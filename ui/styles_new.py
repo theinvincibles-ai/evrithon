@@ -21,3 +21,32 @@ CSS = """
 
 def inject():
     st.markdown(CSS, unsafe_allow_html=True)
+    st.markdown(MORE, unsafe_allow_html=True)
+
+
+MORE = """
+<style>
+.evn-head{margin:4px 0 10px}
+.evn-tag{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#8fa7bd}
+.evn-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:6px 0 12px}
+.evn-tile{background:#112640;border:1px solid #24415f;border-radius:14px;padding:12px 14px}
+.evn-tile b{display:block;font-family:'Space Grotesk',system-ui,sans-serif;font-size:1.7rem;line-height:1.1}
+.evn-tile span{font-size:.8rem;color:#8fa7bd}
+.evn-tile.risk b{color:#ff8a80}.evn-tile.ok b{color:#2ec4b6}.evn-tile.warn b{color:#ffd166}
+.evn-ver{background:#112640;border:1px solid #24415f;border-radius:14px;padding:12px 14px;height:100%}
+.evn-ver h5{margin:0 0 6px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#8fa7bd}
+.evn-ver p{margin:0 0 8px;font-size:.95rem;line-height:1.45}
+.evn-chip{display:inline-block;font-size:.72rem;font-weight:600;padding:3px 8px;border-radius:999px;border:1px solid #ffd166;color:#ffd166;margin:2px 4px 0 0}
+.evn-chip.t{border-color:#2ec4b6;color:#2ec4b6}
+.evn-sheet{background:#f7f4ee;color:#1d2733;border-radius:16px;padding:22px 24px;border:1px solid #d9d2c3;font-size:.95rem;line-height:1.5}
+.evn-sheet h3{margin:0 0 4px;font-family:'Space Grotesk',system-ui,sans-serif;color:#1d2733}
+.evn-sheet h4{margin:14px 0 4px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#52606d}
+.evn-sheet .big{font-family:'Space Grotesk',system-ui,sans-serif;font-size:2rem;font-weight:700}
+.evn-sheet .good{color:#0b7f75}
+.evn-note{font-size:.8rem;color:#52606d;margin-top:10px}
+</style>
+"""
+
+
+def inject_more():
+    st.markdown(MORE, unsafe_allow_html=True)

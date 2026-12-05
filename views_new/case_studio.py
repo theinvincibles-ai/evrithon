@@ -1,8 +1,7 @@
 """
 views_new/case_studio.py - The Case Studio in the NEW look (iPhone chat + evidence panel).
 
-Same logic as Classic (core/case_flow.py, core/case.py). Stages not yet redesigned
-call the Classic step screens, so nothing is missing while the redesign continues.
+Same logic as Classic (core/case_flow.py, core/case.py). All six stages are redesigned here.
 """
 
 import html
@@ -14,6 +13,7 @@ from core.message_model import build_chat_model, message_findings
 from core.schemas import CATEGORIES
 from services.local_fallback import split_messages
 from views import case_page, theme
+from views_new import stages
 from views.common import show_escalation, show_warnings
 from views.iphone_chat import show_iphone_chat
 
@@ -94,8 +94,8 @@ def step_understand(case):
     case_page.nav(0, "Trace how far it could spread")
 
 
-STEP_FUNCTIONS = [step_understand, case_page.step_trace, case_page.step_evolve, case_page.step_question,
-                  case_page.step_repair, case_page.step_report]
+STEP_FUNCTIONS = [step_understand, stages.step_trace, stages.step_evolve, stages.step_question,
+                  stages.step_repair, stages.step_report]
 
 
 def show():
