@@ -19,6 +19,18 @@ st.set_page_config(page_title="Evrithon", page_icon="🌊", layout="wide")
 theme.inject()
 
 
+def run_accuracy_check():
+    from core.accuracy import report_markdown, run_accuracy
+    from services.llm_provider import get_provider
+    live = None if st.session_state.get("force_offline") else get_provider()
+    if live is None:
+        st.warning("The live AI is off (offline mode or no key), so this would only test the word rules.")
+    bar = st.progress(0.0, text="Reading the test chats...")
+    rows = run_accuracy(live, progress=lambda done, total: bar.progress(done / total, text=f"Chat {done} of {total}"))
+    bar.empty()
+    st.session_state["accuracy_report"] = report_markdown(rows, live=live is not None)
+
+
 def sidebar():
     with st.sidebar:
         st.markdown(theme.brand(), unsafe_allow_html=True)
@@ -49,6 +61,9 @@ def sidebar():
             with st.spinner("Asking the AI..."):
                 ok, message = health_check()
             (st.success if ok else st.error)(message)
+        if st.button("📊 Run accuracy check", use_container_width=True,
+                     help="Reads 20 made-up test chats with the live AI and shows how many it got right. Takes about a minute."):
+            run_accuracy_check()
         if st.button("🧹 Clear session", use_container_width=True,
                      help="Wipe everything you typed and all results from this session."):
             for key in list(st.session_state.keys()):
@@ -56,6 +71,9 @@ def sidebar():
                     del st.session_state[key]
             st.session_state["just_cleared"] = True
             st.rerun()
+        if st.session_state.get("accuracy_report"):
+            with st.expander("Accuracy result", expanded=True):
+                st.markdown(st.session_state["accuracy_report"])
         if st.session_state.pop("just_cleared", False):
             st.success("Session cleared.")
         st.caption("Evrithon is a learning tool, not a crisis service. If someone is in danger, tell a trusted adult "

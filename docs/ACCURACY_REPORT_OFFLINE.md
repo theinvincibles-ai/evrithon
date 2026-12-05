@@ -1,6 +1,6 @@
 # Accuracy report (offline word rules)
 
-Scenarios: 20 (the 20 single-chat ones; rumour and two-sides scenarios have their own tests). Acceptable answers: **20/20**. Answered by AI: 0, by offline fallback: 20.
+Scenarios: 20 single-chat ones. Acceptable answers: **20/20**. Answered by AI: 0, by offline fallback: 20.
 
 | Group | Acceptable |
 |---|---|
