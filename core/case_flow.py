@@ -10,6 +10,7 @@ from core import case as casekit
 from core import case_story as story
 from engines.context_analyzer import analyse
 from engines.classmate_sim import simulate_replies
+from engines.coach import case_summary, coach_message, explain_simulation, review_replies
 from engines.empathy_repair import rewrite
 from engines.integrity_mirror import DEFAULT_QUESTION, run_mirror
 from engines.mutation_tracker import explain, track
@@ -128,11 +129,18 @@ def live_findings(case):
     return {base + i: item["cats"] for i, item in enumerate(case.get("live", [])) if item.get("cats")}
 
 
+def typed_index(case):
+    """Position (in the full chat) of the student's most recent typed message, or None."""
+    base = len(split_messages(case["conversation"]))
+    mine = [i for i, item in enumerate(case.get("live", [])) if not item.get("sim")]
+    return base + mine[-1] if mine else None
+
+
 def send_live_message(case, text, llm, classmates=False):
     """
-    The student types a message in the phone. It joins the chat, then Evrithon (the coach) reads it and, if it
-    could hurt, offers a kinder version. If `classmates` is on, up to 2 pretend classmates may answer
-    (labelled AI-simulated, never as the student, skipped if danger words were typed).
+    The student types a message in the phone. It joins the chat, then the AI coach reads it (how it might land,
+    and a kinder version if it could hurt). If `classmates` is on, up to 2 pretend classmates may answer
+    (labelled, never as the student, skipped if danger words were typed).
     Returns False if nothing was sent. Everything is kept in the case dict.
     """
     text = clean_live_text(text)
@@ -140,20 +148,42 @@ def send_live_message(case, text, llm, classmates=False):
     if not text or len(live) >= MAX_LIVE_MESSAGES:
         return False
     me = case.get("viewer") or "You"
-    # Read the typed message on its own, so any finding is about THIS message (not about the chat before it)
-    reading = analyse(f"{me}: {text}", case.get("context", ""), llm)
-    cats = [f.category for f in reading.result.categories] if reading.ok else []
+    before = full_conversation(case)
+    outcome = coach_message(before, text, llm)
+    cats = [f.category for f in outcome.result.categories] if outcome.ok else []
     live.append({"speaker": me, "text": text, "sim": False, "cats": cats})
-    case["coach"] = {"text": text, "reading": reading, "rewrite": rewrite(text, llm)}
+    case["coach"] = {"text": text, "outcome": outcome}
     case["sim_note"] = ""
     if classmates:
         names = [s for s, _ in split_messages(full_conversation(case)) if s not in (me, "(unknown)")]
-        replies, outcome = simulate_replies(full_conversation(case), list(dict.fromkeys(names)), llm)
-        label = "AI-simulated" if outcome is not None and outcome.source == "ai" else "Practice reply (fixed, not AI)"
+        replies, sim_outcome = simulate_replies(full_conversation(case), list(dict.fromkeys(names)), llm)
+        label = "AI-simulated" if sim_outcome is not None and sim_outcome.source == "ai" else "Practice reply (fixed, not AI)"
         for reply in replies[:max(0, MAX_LIVE_MESSAGES - len(live))]:
             live.append({"speaker": reply.speaker, "text": clean_live_text(reply.text), "sim": label})
-        if replies and outcome is not None:
+        if replies and sim_outcome is not None:
             case["sim_note"] = label
-        elif outcome is not None and outcome.ok and outcome.escalation.get("level") != "none":
+        elif sim_outcome is not None and sim_outcome.ok and sim_outcome.escalation.get("level") != "none":
             case["sim_note"] = "No pretend replies: please read the help message."
     return True
+
+
+# ---------------------------------------------------------------- AI explanations (cached in the case)
+
+def cached(case, name, key, make):
+    """Run `make()` once per `key` and keep the answer in the case (so reruns and UI switches cost no extra AI calls)."""
+    store = case.setdefault("ai_cache", {})
+    if store.get(name, {}).get("key") != key:
+        store[name] = {"key": key, "value": make()}
+    return store[name]["value"]
+
+
+def explain_sim(case, facts, llm):
+    return cached(case, "sim", facts, lambda: explain_simulation(facts, llm))
+
+
+def replies_review(case, llm):
+    return cached(case, "replies", case["conversation"], lambda: review_replies(case["conversation"], llm))
+
+
+def summary_for(case, facts, llm):
+    return cached(case, "summary", facts, lambda: case_summary(facts, llm))

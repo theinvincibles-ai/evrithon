@@ -4,7 +4,7 @@ Environment: Python 3.13, Streamlit 1.68, google-genai 3.7. No Gemini key was av
 
 ## Automated tests
 Command: `python -m pytest tests`
-Result: **185 passed, 0 failed** (the original 145 are unchanged; 40 are new, see below).
+Result: **194 passed, 0 failed** (the original 145 are unchanged; 49 are new, see below).
 
 | File | Tests | Covers |
 |---|---|---|
@@ -21,6 +21,7 @@ Result: **185 passed, 0 failed** (the original 145 are unchanged; 40 are new, se
 | test_iphone_chat.py | 6 | Chips only in analysis mode, script/HTML injection escaped (text, speaker, group name), nothing hardcoded, screen-reader roles, selected message |
 | test_ui_switch.py | 8 | New UI default; switching UIs keeps the case and step; all six stages run in both UIs; home cards start each demo with its viewer; live message joins the chat and the coach replies; typed text cannot fake a speaker |
 | test_case_story.py | 8 | Nine examples (four with rumours); people found are really in the chat and the sender is never the viewer; retellings are stable and quote the original; Evolve mode per example; real names in the story; stage-to-stage notes; both sides come from the chat |
+| test_coach.py | 8 | AI coach answer used for "how it might land"; offline coach flags hurtful words and says why it was offline; unsafe AI text filtered; the typed message (not a pretend reply) is judged; simulation explainer, reply review and summary use the AI when available; busy AI retried; AI health check without a key |
 | test_classmate_sim.py | 6 | Replies only from people in the chat and never the student; offline replies labelled "not AI"; unsafe/unknown/too-long AI replies dropped; none when danger words typed; none when nobody can reply |
 
 Bugs found and fixed by these tests: output filter missed "is clearly depressed"; evidence quotes were being wrongly blanked by the filter; story edits in the simulator were path-dependent (now per forwarder).

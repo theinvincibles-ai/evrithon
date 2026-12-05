@@ -35,13 +35,18 @@ Rules you must always follow:
 - Reply ONLY with valid JSON matching the schema you are given. No extra text."""
 
 
+ATTEMPTS = 3          # tries per model name for busy/slow answers
+WAITS = [2, 5]        # seconds to wait between tries
+
+
 class ProviderError(Exception):
     """A friendly error. `kind` is one of: no_key, timeout, rate_limit, auth, model, malformed, network, other."""
 
-    def __init__(self, kind, friendly):
+    def __init__(self, kind, friendly, detail=""):
         super().__init__(friendly)
         self.kind = kind
         self.friendly = friendly
+        self.detail = detail
 
 
 def wrap_user_text(label, text):
@@ -125,28 +130,45 @@ class GeminiProvider(LLMProvider):
         return response.text
 
     def generate_text(self, system, prompt, temperature):
-        """Try each model name in order. Turn every kind of failure into a ProviderError."""
+        """
+        Try each model name in order. Busy or slow answers (rate limit, timeout, network, server error) are retried
+        a couple of times with a short wait, because the AI is often only briefly busy.
+        Turn every kind of failure into a ProviderError.
+        """
         last_error = None
         for model in self.models:
-            try:
-                text = self._call_once(model, system, prompt, temperature)
-                self.model_used = model
-                if not text:
-                    raise ProviderError("malformed", "The AI returned an empty answer (it may have been blocked by Gemini's own safety filter).")
-                return text
-            except ProviderError:
-                raise
-            except Exception as error:
-                kind = classify_error(error)
-                last_error = (kind, error)
-                if kind == "model":
-                    continue          # this model name doesn't work - try the next one
-                if kind == "rate_limit":
-                    time.sleep(2)     # wait a moment, then try the next model once
-                    continue
+            stop_everything = False
+            for attempt in range(ATTEMPTS):
+                try:
+                    text = self._call_once(model, system, prompt, temperature)
+                    self.model_used = model
+                    if not text:
+                        raise ProviderError("malformed", "The AI returned an empty answer (it may have been blocked by Gemini's own safety filter).")
+                    return text
+                except ProviderError:
+                    raise
+                except Exception as error:
+                    kind = classify_error(error)
+                    last_error = (kind, error)
+                    if kind == "model":
+                        break                      # this model name doesn't work: try the next name
+                    if kind == "auth":
+                        stop_everything = True     # a bad key will fail for every model
+                        break
+                    if attempt < ATTEMPTS - 1:
+                        time.sleep(WAITS[attempt])  # busy or slow: wait a moment and try again
+                        continue
+                    stop_everything = kind != "rate_limit"   # still busy after retries: try the next model name
+                    break
+            if stop_everything:
                 break
         kind, error = last_error
-        raise ProviderError(kind, FRIENDLY[kind])
+        raise ProviderError(kind, FRIENDLY[kind], detail=_detail(error))
+
+
+def _detail(error):
+    """A short technical reason (never contains the key) shown only in the AI health check."""
+    return f"{type(error).__name__}: {str(error)[:200]}"
 
 
 FRIENDLY = {
@@ -189,3 +211,21 @@ def get_provider():
         return GeminiProvider(key)
     except Exception:
         return None
+
+
+def health_check():
+    """
+    A tiny real AI call, used by the sidebar 'Test AI connection' button.
+    Returns (ok, message). The message never contains the key.
+    """
+    key = config.get_api_key()
+    if not key:
+        return False, "No Gemini API key found in Streamlit Secrets (GEMINI_API_KEY) or the environment."
+    try:
+        provider = GeminiProvider(key)
+        provider.generate_text("Reply with JSON only.", 'Reply with exactly {"ok": true}', 0.0)
+        return True, f"The AI answered. Model in use: {provider.model_used}."
+    except ProviderError as error:
+        return False, f"{error.friendly} ({error.detail})" if error.detail else error.friendly
+    except Exception as error:
+        return False, f"Unexpected problem: {_detail(error)}"

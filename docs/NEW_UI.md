@@ -34,6 +34,14 @@ All six stages follow the same people and the same key message (`core/case_story
 
 There are nine made-up examples, four of them with rumours.
 
+## Where the AI is used
+Every page that explains something uses the AI when a key is available, and says clearly when it did not:
+Understand (analysis), the typed-message coach (how it might land + kinder version), pretend classmates, Trace and
+Ripple (plain-language explanation of the numbers; the numbers themselves are fixed rules), Evolve (explanation, and the
+help/hurt review of replies), Question (the two-sided AI experiment), Repair (rewrites), Report (short summary),
+Context Intelligence, Rumour Tracker, AI Mirror and Empathy. Busy AI answers are retried automatically. The sidebar button
+"Test AI connection" makes one tiny call and shows the exact reason if it fails. Offline pages say "AI not used here: <reason>".
+
 ## Honest notes
 - Times on the phone are **illustrative** unless a line starts with a real time like `[4:12 PM] Neil: hello`.
   They are never used as evidence.

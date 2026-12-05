@@ -174,3 +174,33 @@ def two_sides(case):
     a_account = casekit.account_from_speaker(messages, a_name) if a_name else ""
     b_account = case.get("other_side") or (casekit.account_from_speaker(messages, b_name) if b_name else "")
     return a_name, a_account, b_name, b_account
+
+
+def simulation_facts(names, key, action_label, extras_labels, metrics, rows):
+    """Plain-text facts for the AI to explain. Every number here was made by the fixed simulation rules."""
+    lines = [f"{names['sender']} posted \"{key}\" about {names['target']} in a class chat. {names['you']} is the student choosing what to do.",
+             f"Choice: {action_label}." + (f" Also: {', '.join(extras_labels)}." if extras_labels else ""),
+             f"Result: {metrics['people_who_saw_it']} of {metrics['people_in_network']} people saw it, {metrics['saw_changed_version']} saw a "
+             f"changed version, unresolved risk {metrics['unresolved_risk']} out of 100. "
+             f"{names['target']} {'saw it' if metrics['target_saw_it'] else 'did not see it'} and "
+             f"{'was' if metrics['target_supported'] else 'was not'} supported."]
+    lines += [f"Other choice '{r['label']}': {r['saw']} people saw it, risk {r['risk']}." for r in rows]
+    return "\n".join(lines)
+
+
+def summary_facts(case, summary):
+    """Plain-text facts for the AI case summary."""
+    names = people(case)
+    result = case["analysis"].result
+    signals = [CATEGORIES.get(s, s) for s in summary["signals"]] or ["no clear signs of harm"]
+    lines = [f"Signs found: {', '.join(signals)}. {result.summary}",
+             f"People: {names['sender']} (sender), {names['target']} (the person it is about), {names['you']} (the student).",
+             f"If the message is forwarded it could reach {summary['saw_before']} of {summary['people']} people (risk {summary['risk_before']}/100); "
+             f"with verify, report, tell an adult and support: {summary['saw_after']} people (risk {summary['risk_after']}/100)."]
+    if summary["certainty"]:
+        lines.append(f"The story's certainty went from {summary['certainty'][0]} to {summary['certainty'][1]} as it was retold"
+                     + (" (an example, not something that happened)." if case.get("versions_hypothetical") else "."))
+    for outcome in case.get("rewrites", []):
+        if outcome.ok:
+            lines.append(f"A kinder version was written: {outcome.result.rewrite}")
+    return "\n".join(lines)

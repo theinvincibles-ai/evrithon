@@ -85,6 +85,6 @@ def test_extra_findings_from_one_typed_message_show_as_chips():
 
 
 def test_common_unkind_phrases_are_flagged_by_rules():
-    for phrase in ["I hate you", "you suck", "you are so annoying", "go away"]:
+    for phrase in ["I hate you", "you suck", "you are so annoying", "go away", "I'll insult you till the end of my life"]:
         notes = build_chat_model("Kabir: hi\nIsha: " + phrase, viewer="Kabir")["messages"][1]["annotations"]
         assert notes, phrase

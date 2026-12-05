@@ -137,3 +137,45 @@ class SimReply(BaseModel):
 
 class ClassmateReplies(BaseModel):
     replies: List[SimReply]
+
+
+# ---------------- AI coach pieces (New UI) ----------------
+
+class MessageCoaching(BaseModel):
+    """The coach's reading of ONE message the student just typed."""
+    categories: List[CategoryFinding] = []
+    how_it_might_land: List[str] = []
+    risk_level: str = "unclear"
+    kinder_version: str = ""
+    why_it_helps: str = ""
+    uncertainty: str = ""
+
+
+class SimulationExplanation(BaseModel):
+    what_happened: str
+    what_made_the_difference: str = ""
+    what_to_try: List[str] = []
+
+
+class ReplyItem(BaseModel):
+    speaker: str
+    text: str
+    effect: str = "unclear"      # helps, hurts or unclear
+    why: str = ""
+
+    @field_validator("effect")
+    @classmethod
+    def known_effect(cls, value):
+        value = str(value).strip().lower()
+        return value if value in ("helps", "hurts", "unclear") else "unclear"
+
+
+class ReplyReview(BaseModel):
+    items: List[ReplyItem] = []
+    summary: str = ""
+
+
+class CaseSummary(BaseModel):
+    summary: str
+    what_helped_or_hurt: List[str] = []
+    next_steps: List[str] = []

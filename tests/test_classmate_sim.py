@@ -44,7 +44,7 @@ def test_no_pretend_replies_when_danger_words_typed():
     case = _case()
     send_live_message(case, "I want to hurt myself", None, classmates=True)
     assert [i for i in case["live"] if i["sim"]] == []
-    assert case["coach"]["reading"].escalation["level"] != "none"
+    assert case["coach"]["outcome"].escalation["level"] != "none"
 
 
 def test_no_one_to_reply_means_no_replies():

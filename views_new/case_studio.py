@@ -52,23 +52,31 @@ def evidence_panel(result):
     st.html(f"<div class='evn-paper' role='region' aria-label='Evidence panel'>{body}</div>")
 
 
-def coach_panel(coach, last_annotations):
-    """Evrithon's reply to the message the student just typed. Evrithon speaks as the coach, never as a classmate."""
-    reading, rewrite = coach["reading"], coach["rewrite"]
-    show_escalation(reading.escalation)
+def coach_panel(coach, flags):
+    """The AI coach's reading of the message the student just typed. `flags` = chips found on that message."""
+    outcome = coach["outcome"]
+    show_escalation(outcome.escalation)
     parts = [f"<h4>You typed</h4><p>“{E(coach['text'])}”</p>"]
-    flags = [x for x in last_annotations if x["kind"] != "support"]
-    if flags:
-        parts.append("<h4>How it might land</h4>" + _list([f"{x['symbol']} {x['label']}" for x in flags]))
-    else:
-        parts.append("<h4>How it might land</h4><p>Nothing hurtful or risky stood out in this message. Tone can still "
-                     "be missed in text, so re-read it as the other person.</p>")
-    if rewrite.ok and rewrite.result.rewrite.strip() and rewrite.result.rewrite.strip() != coach["text"].strip():
-        parts.append(f"<h4>A kinder way to say it</h4><p>{E(rewrite.result.rewrite)}</p>"
-                     f"<p class='evn-note'>{'AI-generated' if rewrite.source == 'ai' else 'Offline rules, not AI'}. "
-                     "It's a suggestion, you decide.</p>")
-    st.html("<div class='evn-paper' role='region' aria-label='Evrithon coach'><h4 style='color:#0b7f75'>Evrithon coach</h4>"
-            + "".join(parts) + "</div>")
+    if not outcome.ok:
+        parts.append(f"<p>{E(outcome.message)}</p>")
+        st.html("<div class='evn-paper' role='region' aria-label='Evrithon coach'><h4 style='color:#0b7f75'>Evrithon coach</h4>" + "".join(parts) + "</div>")
+        return
+    result = outcome.result
+    landing = [x for x in result.how_it_might_land if x.strip()]
+    marks = [f"{x['symbol']} {x['label']}" for x in flags if x["kind"] != "support"]
+    parts.append("<h4>How it might land</h4>" + _list(landing + ([f"Flagged: {', '.join(marks)}"] if marks else [])))
+    if result.risk_level in ("concerning", "serious"):
+        parts.append(f"<p><b>Risk level:</b> {E(result.risk_level)}</p>")
+    kinder = result.kinder_version.strip()
+    if kinder and kinder != coach["text"].strip():
+        parts.append(f"<h4>A kinder way to say it</h4><p>{E(kinder)}</p>" + (f"<p>{E(result.why_it_helps)}</p>" if result.why_it_helps else ""))
+    if result.uncertainty:
+        parts.append(f"<h4>What cannot be known</h4><p>{E(result.uncertainty)}</p>")
+    source = ("AI-generated" if outcome.source == "ai" else "Offline rules, not AI") + ". It's a suggestion, you decide."
+    parts.append(f"<p class='evn-note'>{E(source)}</p>")
+    st.html("<div class='evn-paper' role='region' aria-label='Evrithon coach'><h4 style='color:#0b7f75'>Evrithon coach</h4>" + "".join(parts) + "</div>")
+    if outcome.source != "ai" and outcome.ai_error:
+        st.caption("AI not used here: " + outcome.ai_error)
 
 
 def step_understand(case):
@@ -123,7 +131,8 @@ def step_understand(case):
                        "the text analysed for your reply (see the privacy note).")
     with side:
         if coach:
-            coach_panel(coach, model["messages"][-1]["annotations"])
+            idx = case_flow.typed_index(case)
+            coach_panel(coach, model["messages"][idx]["annotations"] if idx is not None else [])
         if selected is not None:
             found = message_findings(model, selected)
             st.info("**Message " + str(selected + 1) + ":** " + ("; ".join(found) if found else

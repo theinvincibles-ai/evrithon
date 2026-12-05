@@ -83,7 +83,7 @@ def test_live_message_joins_chat_and_coach_replies_offline():
     assert not at.exception
     case = at.session_state["case"]
     assert case["live"][0]["text"] == "you are so stupid, nobody likes you" and case["live"][0]["speaker"]
-    assert case["coach"]["reading"].ok and case["coach"]["rewrite"].ok
+    assert case["coach"]["outcome"].ok and case["coach"]["outcome"].result.how_it_might_land
     assert case["conversation"] == CHAT           # the original chat is never changed
 
 

@@ -112,7 +112,12 @@ def run_mirror(account_a, account_b, question, provider, name_a="", name_b=""):
             # Two separate calls = two separate conversations. Nothing from run A is sent in run B.
             answer_a = provider.generate(ANSWER_TASK.format(question=q), [("Account", a)], MirrorAnswer, TEMPERATURE)
             answer_b = provider.generate(ANSWER_TASK.format(question=q), [("Account", b)], MirrorAnswer, TEMPERATURE)
-            summary = provider.generate(SUMMARY_TASK, [("Account A", a), ("Account B", b)], MirrorSummary, TEMPERATURE)
+            try:
+                summary = provider.generate(SUMMARY_TASK, [("Account A", a), ("Account B", b)], MirrorSummary, TEMPERATURE)
+            except (ProviderError, ValueError):
+                # The two answers worked, so keep them. Only the balanced summary falls back to the offline word comparison.
+                summary = offline_summary(a, b)
+                warnings.append("The AI's balanced summary was unavailable, so the summary below uses simple word comparison.")
             problems = []
             answer_a, p1 = clean_model(answer_a)
             answer_b, p2 = clean_model(answer_b)

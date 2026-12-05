@@ -44,6 +44,13 @@ def chain(case, step):
         st.html(f"<div class='evn-chain' role='note'><b>From the last stage</b>{E(note)}</div>")
 
 
+def ai_badge(outcome):
+    """Say where an AI-or-offline piece came from, and WHY it was offline if the AI could not be used."""
+    st.markdown(theme.source_badge_html(outcome), unsafe_allow_html=True)
+    if outcome.source != "ai" and getattr(outcome, "ai_error", ""):
+        st.caption("AI not used here: " + outcome.ai_error)
+
+
 def tiles(items):
     """items: (value, label, kind) with kind '' / 'risk' / 'ok' / 'warn'. Label is always words, never colour alone."""
     cells = "".join(f"<div class='evn-tile {k}'><b>{E(str(v))}</b><span>{E(l)}</span></div>" for v, l, k in items)
@@ -104,11 +111,22 @@ def step_trace(case):
                     f"{'yes' if m['target_supported'] else 'no'}")
     st.markdown("#### What each choice would do (same class, same people)")
     cols = st.columns(len(PRIMARY_ACTIONS))
+    rows = []
     for col, (key_, label) in zip(cols, PRIMARY_ACTIONS.items()):
         r = simulate(settings, key_, extras).metrics
+        rows.append({"label": label, "saw": r["people_who_saw_it"], "risk": r["unresolved_risk"], "chosen": key_ == action})
         with col, st.container(border=True):
             st.markdown(f"**{label}**" + ("  ← your choice" if key_ == action else ""))
             st.markdown(f"{r['people_who_saw_it']} people saw it · risk {r['unresolved_risk']}/100")
+    facts = story.simulation_facts(names, key, PRIMARY_ACTIONS[action], [EXTRA_ACTIONS[e] for e in extras], m,
+                                   [r for r in rows if not r["chosen"]])
+    with st.spinner("Evrithon is explaining the result..."):
+        explained = case_flow.explain_sim(case, facts, provider())
+    if explained.ok:
+        e = explained.result
+        paper("Evrithon explains this result", f"<p>{E(e.what_happened)}</p>" + (f"<p>{E(e.what_made_the_difference)}</p>" if e.what_made_the_difference else "")
+              + "<h4>What you could try</h4>" + items(e.what_to_try))
+        ai_badge(explained)
     st.caption("Hypothetical educational simulation of a made-up class, not a prediction about real people.")
     case_page.nav(1, "See how the story changes")
 
@@ -116,36 +134,29 @@ def step_trace(case):
 # ---------------------------------------------------------------- 3 Evolve
 
 def _support_view(case):
-    """Chats where someone seems to need help: nothing to retell, so compare the replies the chat actually has."""
+    """Chats where someone seems to need help: nothing to retell, so the AI reads which replies help and which hurt."""
     result = case["analysis"].result
-    parsed = [{"speaker": sp, "text": tx, "real_time": None} for sp, tx in split_messages(case["conversation"])]
-    notes = annotate(parsed, case["analysis"].result)
-    first = next((i for i, n in enumerate(notes) if any(a["key"] == "emotional_distress" for a in n)), 0)
-    helps, hurts, other, care = [], [], [], []
-    for i in range(len(parsed)):
-        line = f"{parsed[i]['speaker']}: {parsed[i]['text']}"
-        keys = {a["key"] for a in notes[i]}
-        if "emotional_distress" in keys:
-            care.append(line)
-        elif i <= first:
-            continue
-        elif "harmless_or_supportive" in keys:
-            helps.append(line)
-        elif re.search(r"\b(lol|lmao|drama|dramatic|overreact\w*|attention|whatever)\b", parsed[i]["text"], re.IGNORECASE):
-            hurts.append(line)
-        else:
-            other.append(line)
     st.info("This chat is about someone who may need support. There is no rumour to follow, and Evrithon will not retell a "
             "person's feelings. Instead, look at how the replies in this chat can change what happens next.")
-    if care:
-        paper("The message that needs care", items(care))
-    c1, c2 = st.columns(2)
-    with c1:
-        paper("Replies that help", items(helps or ["No supportive reply was found in this chat."]))
-    with c2:
-        paper("Replies that can hurt", items(hurts or ["No dismissive reply was found in this chat."]))
-    if other:
-        paper("Replies that are unclear", items(other))
+    with st.spinner("Evrithon is reading the replies..."):
+        review = case_flow.replies_review(case, provider())
+    if review.ok:
+        groups = {"helps": [], "hurts": [], "unclear": []}
+        for it in review.result.items:
+            line = f"{it.speaker}: {it.text}" + (f"  ({it.why})" if it.why else "")
+            groups[it.effect].append(line)
+        c1, c2 = st.columns(2)
+        with c1:
+            paper("Replies that help", items(groups["helps"] or ["No supportive reply was found in this chat."]))
+        with c2:
+            paper("Replies that can hurt", items(groups["hurts"] or ["No dismissive reply was found in this chat."]))
+        if groups["unclear"]:
+            paper("Replies that are unclear", items(groups["unclear"]))
+        if review.result.summary:
+            paper("How the replies might shape what happens next", f"<p>{E(review.result.summary)}</p>")
+        ai_badge(review)
+    else:
+        st.error(review.message)
     paper("What you can do", items(result.next_steps))
 
 
@@ -239,7 +250,9 @@ def step_question(case):
             st.markdown(f"**{name or 'Side'}**: " + (" · ".join(f"“{t}”" for t in lines) if lines else "wrote nothing in this chat; the account above is their side."))
     key = (name_a, case["mirror_a"], name_b, case["other_side"])
     rerun = st.button("Run the experiment again")
-    if rerun or case.get("mirror_key") != key:
+    if case.get("mirror") is not None and case.get("mirror_key") != key and not rerun:
+        st.caption("You changed an account. Press “Run the experiment again” to ask the AI about the new version.")
+    if rerun or case.get("mirror") is None:
         with st.spinner("Asking the AI about each account separately..."):
             case_flow.run_case_mirror(case, name_a, name_b, provider())
         case["mirror_key"] = key
@@ -257,8 +270,9 @@ def _verdict(mirror, name_a, name_b):
     """One plain sentence at the top: did the two answers differ?"""
     comparison = mirror.result.get("comparison")
     if not comparison:
-        paper("Result", "<p>The AI experiment could not run (offline mode), so Evrithon compared the two accounts themselves. "
-                        "Connect a Gemini key to run the full experiment.</p>")
+        why = mirror.ai_error or "the AI was not available"
+        paper("Result", f"<p>The AI experiment did not run ({E(why)}), so Evrithon compared the two accounts itself instead. "
+                        "Press “Run the experiment again” to try the AI once more.</p>")
         return
     a, b = comparison["blamed_A"], comparison["blamed_B"]
     if a != b and "no one" not in (a + b):
@@ -338,6 +352,13 @@ def step_report(case):
 <p class='evn-note'>Evrithon is a learning tool, not a crisis service. If someone is in danger, tell a trusted adult or call 112 (India).</p>
 </div>""")
     st.write("")
+    with st.spinner("Evrithon is writing a short summary..."):
+        wrapped = case_flow.summary_for(case, story.summary_facts(case, summary), provider())
+    if wrapped.ok:
+        w = wrapped.result
+        paper("Evrithon's short summary", f"<p>{E(w.summary)}</p>" + "<h4>What could help or hurt</h4>" + items(w.what_helped_or_hurt)
+              + "<h4>Next steps</h4>" + items(w.next_steps))
+        ai_badge(wrapped)
     st.download_button("Download the report (text file)", data=casekit.report_markdown(case, settings),
                        file_name="evrithon-case-report.md", mime="text/markdown")
     if st.button("Start a new case"):

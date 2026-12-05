@@ -8,6 +8,7 @@ Each module's screen lives in the views/ folder.
 import streamlit as st
 
 import config
+from services.llm_provider import health_check
 from ui import styles_new
 from views import case_page, context_page, empathy_page, mirror_page, mutation_page, ripple_page, theme
 from views_new import case_studio, tools
@@ -43,6 +44,11 @@ def sidebar():
                         "is sent to Google's Gemini service to be analysed. Simulations and comparisons run "
                         "inside Evrithon and are not sent anywhere. Evrithon does not save or log your text.")
 
+        if st.button("🔌 Test AI connection", use_container_width=True,
+                     help="Makes one tiny AI call and tells you if it works, or exactly why not. Your key is never shown."):
+            with st.spinner("Asking the AI..."):
+                ok, message = health_check()
+            (st.success if ok else st.error)(message)
         if st.button("🧹 Clear session", use_container_width=True,
                      help="Wipe everything you typed and all results from this session."):
             for key in list(st.session_state.keys()):

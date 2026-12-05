@@ -9,6 +9,8 @@ import streamlit as st
 from core.message_model import build_chat_model
 from engines.context_analyzer import analyse
 from services.local_fallback import split_messages
+from core import case_story as story
+from engines.coach import explain_simulation
 from engines.empathy_repair import rewrite
 from engines.integrity_mirror import DEFAULT_QUESTION, run_mirror
 from engines.mutation_tracker import explain, track
@@ -108,6 +110,22 @@ def ripple():
     table = pd.DataFrame(rows)[["Your choice", "people_who_saw_it", "saw_changed_version", "spread_steps", "target_saw_it", "unresolved_risk"]]
     table.columns = ["Your choice", "Saw it", "Saw changed version", "Steps", "Target saw it", "Unresolved risk"]
     st.dataframe(table, hide_index=True, use_container_width=True)
+    names = {"sender": "The Sender", "target": "The Target", "you": "You"}
+    facts = story.simulation_facts(names, "a hurtful, unverified message", PRIMARY_ACTIONS[action], [EXTRA_ACTIONS[e] for e in extras], m,
+                                   [{"label": r["Your choice"], "saw": r["people_who_saw_it"], "risk": r["unresolved_risk"]}
+                                    for r in rows if r["Your choice"] != PRIMARY_ACTIONS[action]])
+    memo = st.session_state.setdefault("ripple_ai", {})
+    if memo.get("key") != facts:
+        with st.spinner("Evrithon is explaining the result..."):
+            memo.update(key=facts, value=explain_simulation(facts, provider()))
+    explained = memo["value"]
+    if explained.ok:
+        e = explained.result
+        paper("Evrithon explains this result", f"<p>{E(e.what_happened)}</p>" + (f"<p>{E(e.what_made_the_difference)}</p>" if e.what_made_the_difference else "")
+              + "<h4>What you could try</h4>" + items(e.what_to_try))
+        st.markdown(theme.source_badge_html(explained), unsafe_allow_html=True)
+        if explained.source != "ai" and explained.ai_error:
+            st.caption("AI not used here: " + explained.ai_error)
     with st.expander("💡 How this works (the exact rules)"):
         st.markdown(RULES_TEXT.split("THE RULES (in plain words)")[1].replace("\n ", "\n"))
 
