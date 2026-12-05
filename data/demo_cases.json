@@ -3,18 +3,24 @@
   "name": "The Trip Group",
   "conversation": "Kabir: making a new group for the trip\nNeil: don't add Arjun, he's so annoying\nKabir: ok lol\nNeil: I heard Arjun might have cheated in the maths test\nAnya: Arjun cheated in the maths test apparently\nZoya: Arjun was definitely caught cheating in the maths test, everyone knows. forward this to the class\nIsha: wait why are we leaving Arjun out?",
   "context": "Class trip planning group chat.",
-  "other_side": "I'm Arjun. I found out the class made a trip group without me. I did not cheat in the maths test. I got a low mark because I was ill that week and the teacher knows. Now people are looking at me strangely and I don't know why Neil is saying this."
+  "other_side": "I'm Arjun. I found out the class made a trip group without me. I did not cheat in the maths test. I got a low mark because I was ill that week and the teacher knows. Now people are looking at me strangely and I don't know why Neil is saying this.",
+  "viewer": "Isha",
+  "group_name": "Class Trip Group"
  },
  {
   "name": "The Game Chat",
   "conversation": "Dev: you're so useless at this game\nSam: sorry, I'm still learning\nDev: shut up, nobody wants you on the team\nDev: seriously just quit, loser\nRohan: guys chill, it's just a game",
   "context": "Online gaming chat between classmates.",
-  "other_side": "I'm Sam. I joined the team last week and I'm trying to get better. Dev keeps typing mean things every time I make a mistake and now other people stay quiet. I don't want to play anymore but I don't want to lose my friends."
+  "other_side": "I'm Sam. I joined the team last week and I'm trying to get better. Dev keeps typing mean things every time I make a mistake and now other people stay quiet. I don't want to play anymore but I don't want to lose my friends.",
+  "viewer": "Rohan",
+  "group_name": "Game Night"
  },
  {
   "name": "The Quiet Classmate",
   "conversation": "Sana: honestly no one cares about me\nSana: I'm so alone these days\nPriya: hey, I care. want to talk at lunch?\nAman: lol drama",
   "context": "Class group chat late at night.",
-  "other_side": "I'm Aman. I thought Sana was joking because she posts dramatic things sometimes, so I wrote lol. I didn't think it would upset anyone."
+  "other_side": "I'm Aman. I thought Sana was joking because she posts dramatic things sometimes, so I wrote lol. I didn't think it would upset anyone.",
+  "viewer": "Priya",
+  "group_name": "Class 8B"
  }
 ]
