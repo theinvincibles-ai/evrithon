@@ -30,7 +30,7 @@ AVATAR_COLOURS = ["#5e5ce6", "#ff9f0a", "#30b0c7", "#ff6482", "#34c759", "#bf5af
 ANNOTATION_INFO = {
     "potentially_hurtful": ("Possibly hurtful", "▲", "risk"),
     "harassment_or_threat": ("Possible threat or harassment", "▲", "risk"),
-    "social_exclusion": ("Possible exclusion", "◐", "risk"),
+    "social_exclusion": ("Possible exclusion", "✕", "risk"),
     "manipulation": ("Pressure or manipulation", "◆", "uncertain"),
     "unverified_rumour": ("Unverified claim", "?", "uncertain"),
     "pressure_to_share": ("Pressure to share", "↗", "uncertain"),
