@@ -107,6 +107,12 @@ def simulated_indexes(case):
     return {base + i: item["sim"] for i, item in enumerate(case.get("live", [])) if item.get("sim")}
 
 
+def live_findings(case):
+    """{position in the full chat: [category, ...]} read from each typed message on its own."""
+    base = len(split_messages(case["conversation"]))
+    return {base + i: item["cats"] for i, item in enumerate(case.get("live", [])) if item.get("cats")}
+
+
 def send_live_message(case, text, llm, classmates=False):
     """
     The student types a message in the phone. It joins the chat, then Evrithon (the coach) reads it and, if it
@@ -119,12 +125,11 @@ def send_live_message(case, text, llm, classmates=False):
     if not text or len(live) >= MAX_LIVE_MESSAGES:
         return False
     me = case.get("viewer") or "You"
-    live.append({"speaker": me, "text": text, "sim": False})
-    case["coach"] = {
-        "text": text,
-        "reading": analyse(full_conversation(case), case.get("context", ""), llm),
-        "rewrite": rewrite(text, llm),
-    }
+    # Read the typed message on its own, so any finding is about THIS message (not about the chat before it)
+    reading = analyse(f"{me}: {text}", case.get("context", ""), llm)
+    cats = [f.category for f in reading.result.categories] if reading.ok else []
+    live.append({"speaker": me, "text": text, "sim": False, "cats": cats})
+    case["coach"] = {"text": text, "reading": reading, "rewrite": rewrite(text, llm)}
     case["sim_note"] = ""
     if classmates:
         names = [s for s, _ in split_messages(full_conversation(case)) if s not in (me, "(unknown)")]

@@ -110,10 +110,10 @@ def step_understand(case):
             case_flow.send_live_message(case, typed, provider(), classmates=case.get("classmates", True))
         st.rerun()
     coach = case.get("coach")
-    reading = coach["reading"] if coach and coach["reading"].ok else None
-    model = build_chat_model(case_flow.full_conversation(case), (reading or outcome).result, viewer=viewer, preferred_viewer=(demo or {}).get("viewer"),
+    model = build_chat_model(case_flow.full_conversation(case), outcome.result, viewer=viewer, preferred_viewer=(demo or {}).get("viewer"),
                              group_name=(demo or {}).get("group_name", ""), main_sender=casekit.main_sender(messages),
-                             selected=selected, simulated=case_flow.simulated_indexes(case))
+                             selected=selected, simulated=case_flow.simulated_indexes(case),
+                             extra_findings=case_flow.live_findings(case))
     with phone_slot:
         show_iphone_chat(model, analysis_mode=analysis_mode)
         if case.get("sim_note"):

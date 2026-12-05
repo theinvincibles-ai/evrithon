@@ -203,7 +203,7 @@ def annotate(messages, analysis, source_label="analysis"):
 # ---------------------------------------------------------------- the view-model
 
 def build_chat_model(raw_text, analysis=None, viewer=None, group_name="", preferred_viewer=None,
-                     main_sender=None, selected=None, simulated=None):
+                     main_sender=None, selected=None, simulated=None, extra_findings=None):
     """
     Build everything the phone needs. `viewer` is the "View as" person (None = default viewer).
     Returns a dict:
@@ -225,6 +225,15 @@ def build_chat_model(raw_text, analysis=None, viewer=None, group_name="", prefer
     title = group_name or (", ".join(names[:3]) if is_group else next((n for n in names if n != viewer), "Messages"))
 
     annotations = annotate(parsed, analysis)
+    # Extra findings read from ONE typed message on its own (live practice chat), shown as 'analysis' chips
+    for position, keys in (extra_findings or {}).items():
+        if 0 <= position < len(annotations):
+            for key in keys:
+                if key in ANNOTATION_INFO and key != "harmless_or_supportive" \
+                        and not any(a["key"] == key for a in annotations[position]):
+                    label, symbol, kind = ANNOTATION_INFO[key]
+                    annotations[position].append({"key": key, "label": label, "symbol": symbol, "kind": kind,
+                                                  "source": "analysis"})
     messages, clock = [], ILLUSTRATIVE_START
     for index, message in enumerate(parsed):
         clock += ILLUSTRATIVE_GAPS[index % len(ILLUSTRATIVE_GAPS)]

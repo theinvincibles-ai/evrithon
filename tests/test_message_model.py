@@ -74,3 +74,17 @@ def test_message_findings_bounds():
     model = build_chat_model(CHAT)
     assert message_findings(model, None) == [] and message_findings(model, 99) == []
     assert message_findings(model, 1)
+
+
+def test_extra_findings_from_one_typed_message_show_as_chips():
+    text = "Kabir: hi\nIsha: you are not welcome here"
+    plain = build_chat_model(text, viewer="Isha")["messages"][1]["annotations"]
+    extra = build_chat_model(text, viewer="Isha", extra_findings={1: ["social_exclusion", "harmless_or_supportive"]})
+    labels = [a["key"] for a in extra["messages"][1]["annotations"]]
+    assert plain == [] and labels == ["social_exclusion"]          # 'supportive' is never added this way
+
+
+def test_common_unkind_phrases_are_flagged_by_rules():
+    for phrase in ["I hate you", "you suck", "you are so annoying", "go away"]:
+        notes = build_chat_model("Kabir: hi\nIsha: " + phrase, viewer="Kabir")["messages"][1]["annotations"]
+        assert notes, phrase
