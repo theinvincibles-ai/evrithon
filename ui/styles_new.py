@@ -26,11 +26,13 @@ def inject():
 
 MORE = """
 <style>
-.evn-appbar{display:flex;align-items:center;gap:12px;padding:8px 14px;margin:-10px 0 14px;border:1px solid #24415f;
-            border-radius:14px;background:linear-gradient(90deg,#112640,#0f2238)}
-.evn-appbar svg{width:34px;height:34px;flex-shrink:0}
-.evn-appbar b{font-family:'Space Grotesk',system-ui,sans-serif;font-size:1.25rem;letter-spacing:-.01em;color:#e6f0f7}
-.evn-appbar span{display:block;font-size:.78rem;color:#8fa7bd;margin-top:-2px}
+.evn-appbar{display:flex;align-items:center;justify-content:flex-start;padding:4px 8px;margin:0 0 6px;
+            background:#0b1a2b;border-bottom:1px solid #24415f}
+.evn-appbar img{height:62px;width:auto;display:block}
+/* Keep the logo bar fixed under Streamlit's top strip while the page scrolls */
+[data-testid="stHeader"]{background:#0b1a2b !important}
+div[data-testid="stElementContainer"]:has(.evn-appbar){position:sticky;top:3.6rem;z-index:990;background:#0b1a2b}
+@media (max-width:600px){.evn-appbar img{height:40px}}
 .evn-chain{background:#0f2238;border:1px solid #24415f;border-left:4px solid #2ec4b6;border-radius:10px;padding:8px 12px;margin:2px 0 12px;font-size:.88rem;color:#cfe0ee}
 .evn-chain b{color:#2ec4b6;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:2px}
 .evn-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:#cfe0ee;margin:4px 0 6px}
@@ -64,7 +66,13 @@ def inject_more():
 
 
 def appbar():
-    """The app name and tagline at the top of every New UI page."""
-    from views import theme
-    st.markdown(f"<div class='evn-appbar' role='banner'>{theme.LOGO}<div><b>Evrithon</b>"
-                "<span>See the impact. Trace the spread. Choose a better response.</span></div></div>", unsafe_allow_html=True)
+    """The Evrithon logo, fixed at the top of every New UI page."""
+    import base64
+    from pathlib import Path
+    path = Path(__file__).resolve().parent.parent / "assets" / "evrithon-logo.png"
+    try:
+        data = base64.b64encode(path.read_bytes()).decode()
+        logo = f"<img src='data:image/png;base64,{data}' alt='Evrithon: Think, Check, Care, Respond'>"
+    except OSError:      # logo file missing: fall back to the text name so the app never breaks
+        logo = "<b style='font-size:1.3rem'>Evrithon</b>"
+    st.markdown(f"<div class='evn-appbar' role='banner'>{logo}</div>", unsafe_allow_html=True)
