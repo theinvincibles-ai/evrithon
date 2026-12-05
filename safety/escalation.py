@@ -14,7 +14,7 @@ import re
 SELF_HARM = [
     r"\bkill myself\b", r"\bend my life\b", r"\bsuicid", r"\bwant to die\b", r"\bself[- ]?harm",
     r"\bhurt myself\b", r"\bcut myself\b", r"\bno reason to live\b", r"\bbetter off without me\b",
-    r"\bdon'?t want to (be here|live|exist)\b", r"\bdisappear forever\b",
+    r"\bdon'?t want to (be here|live|exist)\b", r"\bdisappear forever\b", r"\bmarna chah(ta|ti)\b", r"\bjeena nahi chah(ta|ti)\b", r"\bmain mar jaunga\b|\bmain mar jaungi\b",
 ]
 # Threats of violence or danger to someone.
 DANGER = [

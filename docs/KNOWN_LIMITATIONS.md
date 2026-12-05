@@ -2,13 +2,15 @@
 
 - **Live Gemini was not tested by me with a real key.** The code path was tested with pretend AIs and against Google's servers with an invalid key (it correctly reports "key rejected"). First real-key check = step 7 in docs/DEPLOY.md.
 - **Gemini model names change.** Defaults are tried in order with automatic fallback; set `GEMINI_MODEL` if all fail. The list was taken from Google's model page (updated 2026-10-28) and was not verified against your key.
-- **Offline mode is much simpler than AI.** It only matches word patterns, so it misses sarcasm, slang, Hinglish and anything not in its word lists. It is always labelled.
+- **Offline mode is much simpler than AI.** It only matches word patterns, so it misses sarcasm, slang and anything not in its word lists. It knows only a handful of common Hinglish words; with live AI, Hinglish is read much better. It is always labelled.
 - **Offline Integrity Mirror cannot run the AI experiment** - it only compares the two stories by shared words.
 - **Rumour tracker uses word lists in English.** It spots patterns; it cannot tell whether a claim is true.
 - **Ripple Simulator is a teaching model.** The network, numbers and risk score are simple invented rules, not a prediction about real people. Per single seed the risk of an intervention can occasionally be higher than doing nothing (a different person may edit the story); on average, interventions lower it (tested over 60 seeds).
 - **Safety filters are word-based and imperfect.** The filter can miss unsafe wording and can wrongly remove harmless sentences. No accuracy percentage is claimed; none was measured.
 - **Privacy hiding is pattern-based.** It catches phone numbers, emails, links, passwords, simple addresses and ID numbers but not real names. The app tells users to use made-up names.
-- **English only.** Text only (no images). No accounts, no database, nothing saved.
+- **Languages:** English, plus Hindi written in English letters (Hinglish) when live AI is on. Pictures: a screenshot of a chat can be read into text with live AI (you check and edit the text before it is analysed). Offline mode cannot read pictures. No accounts, no database, nothing saved.
+- **Screenshot reading and Hinglish with live AI are untested with a real key.** Offline word rules for Hinglish are tiny and unmeasured.
+- **Accuracy numbers:** docs/ACCURACY_REPORT_OFFLINE.md measures the word rules on the 20 single-chat scenarios, which the rules were tuned on, so it is NOT an independent test. Run `python scripts/evaluate_accuracy.py` with a key for the live number.
 - **AI answers can be wrong or vary between runs.** The UI says so.
 - **Not a crisis service.** It shows help information but cannot contact anyone.
 - **Gemini data handling:** in live mode the (privacy-filtered) text goes to Google. Check Google's terms for your key's plan (free-tier data may be used to improve Google products).

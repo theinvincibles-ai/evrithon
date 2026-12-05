@@ -27,6 +27,7 @@ Rules you must always follow:
 - Never write insults, threats, harassment, humiliation, revenge ideas or anything sexual.
 - Never diagnose mental-health conditions. Never claim to know someone's true feelings or intentions;
   say "might" or "could".
+- Messages may be in English, Hindi, or Hinglish (Hindi written in English letters, for example "tu bahut bekaar hai"). Read all of them. Keep the evidence quotes in the original words.
 - Never call a person "a bully" or "a liar" from one message. Talk about behaviour, not character.
 - Do not claim repetition unless the text clearly shows repeated behaviour.
 - Do not claim anything is true or false unless the text proves it. Say what is unknown.
@@ -128,6 +129,27 @@ class GeminiProvider(LLMProvider):
             ),
         )
         return response.text
+
+    def read_image(self, instruction, data, mime):
+        """Ask Gemini to read a picture and answer in plain text. Same model fallback and error handling as text."""
+        from google.genai import types
+        last_error = None
+        for model in self.models:
+            try:
+                response = self.client.models.generate_content(
+                    model=model,
+                    contents=[types.Part.from_bytes(data=data, mime_type=mime), instruction],
+                    config=types.GenerateContentConfig(temperature=0.0),
+                )
+                self.model_used = model
+                return response.text or ""
+            except Exception as error:
+                kind = classify_error(error)
+                last_error = (kind, error)
+                if kind != "model":
+                    break
+        kind, error = last_error
+        raise ProviderError(kind, FRIENDLY[kind], detail=_detail(error))
 
     def generate_text(self, system, prompt, temperature):
         """

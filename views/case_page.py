@@ -42,6 +42,30 @@ def load_example():
     st.session_state["case_other"] = case["other_side"]
 
 
+def read_screenshot_into_box():
+    """Button callback: read the uploaded picture and put the text in the box, where the student can check and edit it."""
+    from engines.screenshot_reader import read_screenshot
+    picture = st.session_state.get("case_picture")
+    if picture is None:
+        st.session_state["picture_error"] = "Choose a picture first."
+        return
+    text, error = read_screenshot(picture.getvalue(), provider())
+    st.session_state["picture_error"] = error
+    if text:
+        st.session_state["case_text"] = text
+        st.session_state["picture_ok"] = True
+
+
+def screenshot_reader_ui():
+    st.file_uploader("Or upload a screenshot of a made-up chat", type=["png", "jpg", "jpeg", "webp"], key="case_picture",
+                     help="The AI copies the messages into the box below so you can check them. Needs live AI.")
+    st.button("Read the screenshot", on_click=read_screenshot_into_box)
+    if st.session_state.pop("picture_ok", False):
+        st.success("The AI copied the messages into the box below. Please check them and fix any mistakes before you start.")
+    if st.session_state.get("picture_error"):
+        st.warning(st.session_state.pop("picture_error"))
+
+
 def start_screen():
     st.markdown("<div class='evr-hero'><h1>What really happened here, and what could happen next?</h1></div>",
                 unsafe_allow_html=True)
@@ -55,6 +79,7 @@ def start_screen():
     col1.selectbox("Start from a made-up example", [c["name"] for c in demo_cases()], key="case_pick")
     col2.write("")
     col2.button("Load example", on_click=load_example, use_container_width=True)
+    screenshot_reader_ui()
     st.text_area("Conversation (one message per line, like `Riya: hello`)", key="case_text", height=190,
                  placeholder="Neil: don't add Arjun to the group\nKabir: ok lol")
     st.text_input("Optional: what's the background?", key="case_ctx")
