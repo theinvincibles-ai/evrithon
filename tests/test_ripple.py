@@ -124,3 +124,14 @@ def test_compare_paths_lists_every_choice():
     rows = compare_paths(RippleSettings())
     assert len(rows) == len(PRIMARY_ACTIONS) + 1
     assert rows[-1]["people_who_saw_it"] >= rows[1]["people_who_saw_it"]
+
+
+def test_not_forwarding_is_never_riskier_than_forwarding_and_verifying_is_never_riskier_than_not_forwarding():
+    """Regression: once 'Don't forward' showed 89 and 'Forward' showed 87 because the story edits depended on who was reached first."""
+    from engines.ripple_simulator import RippleSettings, simulate
+    for seed in range(1, 60):
+        for share in (0.3, 0.5, 0.7):
+            s = RippleSettings(seed=seed, share_chance=share, class_size=19)
+            risk = {a: simulate(s, a).metrics["unresolved_risk"] for a in ("forward", "dont_forward", "verify")}
+            assert risk["dont_forward"] <= risk["forward"]
+            assert risk["verify"] <= risk["dont_forward"]

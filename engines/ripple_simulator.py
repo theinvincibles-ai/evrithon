@@ -158,6 +158,7 @@ def simulate(settings, action="dont_forward", extras=()):
     edges_used, events = [], []
     removed_step = None
     target_supported_step = None
+    arrivals = {}      # step -> people who saw it for the first time on that step
 
     # Step 1: the Sender sends to You and to their other contacts.
     to_send = []  # list of (from, to, version) to deliver this step
@@ -226,15 +227,33 @@ def simulate(settings, action="dont_forward", extras=()):
             else:
                 stopped.append(person)
         if new_people:
-            changed_count = sum(1 for p in new_people if version_seen[p] > 0)
-            text = f"{len(new_people)} new person(s) see it"
-            if changed_count:
-                text += f" ({changed_count} saw a changed, exaggerated version)"
-            if "Target" in new_people:
-                text += ". The targeted person sees it"
-            events.append((step, text + "."))
+            arrivals[step] = new_people
         to_send = next_send
         step += 1
+
+    # Who saw a changed version? Anyone who has a friend that forwarded an edited copy, or a copy that was
+    # already changed. This does not depend on who happened to be reached first, so the choices stay fair to compare.
+    editors = {p for p in forwarded if editing_roll[p] < s.mutation_chance}
+    changed = set()
+    growing = True
+    while growing:
+        growing = False
+        for person in seen_at:
+            if person in changed or person == "Sender":
+                continue
+            if any(f in forwarded and (f in editors or f in changed) for f in graph.neighbors(person)):
+                changed.add(person)
+                growing = True
+    for person in changed:
+        version_seen[person] = max(version_seen.get(person, 0), 1)
+    for arrival_step, people in arrivals.items():
+        text = f"{len(people)} new person(s) see it"
+        changed_count = sum(1 for p in people if version_seen[p] > 0)
+        if changed_count:
+            text += f" ({changed_count} saw a changed, exaggerated version)"
+        if "Target" in people:
+            text += ". The targeted person sees it"
+        events.append((arrival_step, text + "."))
 
     result = RippleResult(action=action, extras=extras, seen_at=seen_at, version_seen=version_seen,
                           forwarded=forwarded, stopped=stopped, warned=sorted(warned_people),
