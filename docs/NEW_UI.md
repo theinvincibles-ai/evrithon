@@ -21,6 +21,19 @@ Your case (chat, results, choices) stays when you switch.
   always labelled ("AI-simulated" or "Practice reply (fixed, not AI)"), stay kind or neutral, pass the safety
   filter, never speak as you, and are skipped when danger words are typed. Code: `engines/classmate_sim.py`.
 
+## How the stages connect
+All six stages follow the same people and the same key message (`core/case_story.py`). Each stage starts with a
+"From the last stage" strip.
+- **Understand** finds the signals, the sender and the person it is about, from the chat itself.
+- **Trace** uses those names and signals to set up the pretend class, and shows the story step by step.
+- **Evolve** follows the real retellings in the chat. If there are none, it shows how the key message *could* be
+  retold (labelled as an example). If someone seems to need support, it compares the helpful and hurtful replies
+  in the chat instead of retelling their feelings.
+- **Question** builds Side A and Side B from the chat and runs the AI comparison automatically.
+- **Repair** rewrites the hurtful messages found in Understand. **Report** pulls everything together.
+
+There are nine made-up examples, four of them with rumours.
+
 ## Honest notes
 - Times on the phone are **illustrative** unless a line starts with a real time like `[4:12 PM] Neil: hello`.
   They are never used as evidence.

@@ -33,6 +33,10 @@ MORE = """
 .evn-appbar span{display:block;font-size:.78rem;color:#8fa7bd;margin-top:-2px}
 .evn-chain{background:#0f2238;border:1px solid #24415f;border-left:4px solid #2ec4b6;border-radius:10px;padding:8px 12px;margin:2px 0 12px;font-size:.88rem;color:#cfe0ee}
 .evn-chain b{color:#2ec4b6;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:2px}
+.evn-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:#cfe0ee;margin:4px 0 6px}
+.evn-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.evn-story{margin:6px 0 8px;padding-left:1.1rem;font-size:.92rem;line-height:1.45}
+.evn-story li{margin:5px 0}.evn-story li.later{opacity:.4}.evn-story li.now{background:#16324f;border-radius:8px;padding:3px 6px;margin-left:-6px}
 .evn-head{margin:4px 0 10px}
 .evn-tag{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#8fa7bd}
 .evn-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:6px 0 12px}

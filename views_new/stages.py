@@ -6,6 +6,7 @@ Every user string is escaped with html.escape before it goes into HTML.
 """
 
 import html
+import re
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -13,15 +14,18 @@ import streamlit as st
 
 from core import case as casekit
 from core import case_flow
-from core.message_model import build_chat_model
+from core import case_story as story
+from core.message_model import annotate, build_chat_model
 from core.schemas import CATEGORIES
 from engines.ripple_simulator import EXTRA_ACTIONS, PRIMARY_ACTIONS, build_network, simulate
 from services.local_fallback import split_messages
+from services.local_fallback import RULES
 from views import case_page, theme
 from views.common import bullet_list, provider
 from views.empathy_page import play_scenario
 from views.iphone_chat import show_iphone_chat
 from views.mirror_page import show_result as show_mirror_result
+from views_new.widgets import items, paper
 from visualizations.network_view import draw_network
 
 E = html.escape
@@ -33,6 +37,13 @@ def header(tag, title, badge_html):
     st.markdown(badge_html, unsafe_allow_html=True)
 
 
+def chain(case, step):
+    """The 'From the last stage' strip, so every stage visibly builds on the one before."""
+    note = story.chain_note(case, step)
+    if note:
+        st.html(f"<div class='evn-chain' role='note'><b>From the last stage</b>{E(note)}</div>")
+
+
 def tiles(items):
     """items: (value, label, kind) with kind '' / 'risk' / 'ok' / 'warn'. Label is always words, never colour alone."""
     cells = "".join(f"<div class='evn-tile {k}'><b>{E(str(v))}</b><span>{E(l)}</span></div>" for v, l, k in items)
@@ -41,17 +52,27 @@ def tiles(items):
 
 # ---------------------------------------------------------------- 2 Trace
 
+LEGEND = ("<div class='evn-legend' aria-label='Colour guide'>"
+          "<span><i style='background:#2b4562'></i>hasn't seen it</span><span><i style='background:#ffd166'></i>saw it, stopped</span>"
+          "<span><i style='background:#ff6b6b'></i>forwarded it</span><span><i style='background:#fff;border:2px solid #ff6b6b'></i>saw a changed version</span>"
+          "<span><i style='background:#ffb86b'></i>the person it is about</span></div>")
+
+
 def step_trace(case):
     settings, reasons = case_flow.ripple_settings(case)
     messages = split_messages(case["conversation"])
-    target = casekit.target_name(messages)
-    header("Hypothetical simulation", "If this lands in your class chat, what do you do?", theme.badge("Fixed rules, no AI", "rules"))
-    st.write(f"Set up from your case. The Target in the picture stands for **{target}**. Pick an action and the same pretend classmates react differently.")
+    names = story.people(case)
+    key = story.key_message(messages)
+    header("Hypothetical simulation", "If this lands in your class chat, what happens?", theme.badge("Fixed rules, no AI", "rules"))
+    chain(case, 1)
+    st.markdown(f"**The story:** {names['sender']} posts “{key}” in the class chat. It is about **{names['target']}**. "
+                f"It reaches **{names['you']}** (you) and some classmates. Choose what you do, and watch what the rest of a "
+                "pretend class does.")
     with st.expander("How this simulation was set up from your case"):
         bullet_list(reasons)
         c1, c2 = st.columns(2)
         settings.class_size = c1.slider("Classmates in the chat", 8, 50, 20, key="cs_size")
-        settings.sender_contacts = c2.slider("Other people the Sender sends it to", 0, 6, 2, key="cs_contacts")
+        settings.sender_contacts = c2.slider("Other people the sender sends it to", 0, 6, 2, key="cs_contacts")
         case["seed"] = c2.number_input("Seed (same seed = same class)", 0, 9999, int(case.get("seed", 7)), key="cs_seed")
         settings.seed = int(case["seed"])
     col1, col2 = st.columns(2)
@@ -68,34 +89,84 @@ def step_trace(case):
     last = max(1, m["spread_steps"])
     left, right = st.columns([1.15, 1])
     with left, st.container(border=True):
-        step = st.slider("Watch it spread, step", 1, last, last, key="cs_step") if last > 1 else 1
-        st.plotly_chart(draw_network(build_network(settings), result, step, seed=settings.seed), use_container_width=True)
-        st.caption("Grey: hasn't seen it · Yellow: saw it and stopped · Coral: forwarded · White ring: saw a changed version.")
+        step = st.slider("Move through the steps", 1, last, last, key="cs_step") if last > 1 else 1
+        seen = sum(1 for v in result.seen_at.values() if v is not None and v <= step)
+        st.markdown(f"**Step {step} of {last}:** {seen} people have seen it so far.")
+        st.html(LEGEND)
+        st.plotly_chart(draw_network(build_network(settings), result, step, seed=settings.seed, labels=story.role_labels(names)),
+                        use_container_width=True)
     with right, st.container(border=True):
-        st.markdown("**What happened, step by step**")
-        for event_step, text in result.events:
-            st.markdown(f"- **Step {event_step}:** {text}")
-        st.markdown(f"**{target}** saw it: {'yes' if m['target_saw_it'] else 'no'} · supported: {'yes' if m['target_supported'] else 'no'}")
-    with st.expander("Compare your choices side by side"):
-        rows = []
-        for key, label in PRIMARY_ACTIONS.items():
-            r = simulate(settings, key, extras).metrics
-            rows.append({"Choice": label, "Saw it": r["people_who_saw_it"], "Changed version": r["saw_changed_version"],
-                         "Unresolved risk": r["unresolved_risk"]})
-        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+        st.markdown("**What happens, step by step**")
+        rows = "".join(f"<li class='{'now' if n == step else ('later' if n > step else '')}'><b>Step {n}:</b> {E(story.narrate(t, names))}</li>"
+                       for n, t in result.events)
+        st.html(f"<ol class='evn-story'>{rows}</ol>")
+        st.markdown(f"**{names['target']}** saw it: {'yes' if m['target_saw_it'] else 'no'} · got support: "
+                    f"{'yes' if m['target_supported'] else 'no'}")
+    st.markdown("#### What each choice would do (same class, same people)")
+    cols = st.columns(len(PRIMARY_ACTIONS))
+    for col, (key_, label) in zip(cols, PRIMARY_ACTIONS.items()):
+        r = simulate(settings, key_, extras).metrics
+        with col, st.container(border=True):
+            st.markdown(f"**{label}**" + ("  ← your choice" if key_ == action else ""))
+            st.markdown(f"{r['people_who_saw_it']} people saw it · risk {r['unresolved_risk']}/100")
     st.caption("Hypothetical educational simulation of a made-up class, not a prediction about real people.")
-    case_page.nav(1, "See how the rumour changes")
+    case_page.nav(1, "See how the story changes")
 
 
 # ---------------------------------------------------------------- 3 Evolve
 
+def _support_view(case):
+    """Chats where someone seems to need help: nothing to retell, so compare the replies the chat actually has."""
+    result = case["analysis"].result
+    parsed = [{"speaker": sp, "text": tx, "real_time": None} for sp, tx in split_messages(case["conversation"])]
+    notes = annotate(parsed, case["analysis"].result)
+    first = next((i for i, n in enumerate(notes) if any(a["key"] == "emotional_distress" for a in n)), 0)
+    helps, hurts, other, care = [], [], [], []
+    for i in range(len(parsed)):
+        line = f"{parsed[i]['speaker']}: {parsed[i]['text']}"
+        keys = {a["key"] for a in notes[i]}
+        if "emotional_distress" in keys:
+            care.append(line)
+        elif i <= first:
+            continue
+        elif "harmless_or_supportive" in keys:
+            helps.append(line)
+        elif re.search(r"\b(lol|lmao|drama|dramatic|overreact\w*|attention|whatever)\b", parsed[i]["text"], re.IGNORECASE):
+            hurts.append(line)
+        else:
+            other.append(line)
+    st.info("This chat is about someone who may need support. There is no rumour to follow, and Evrithon will not retell a "
+            "person's feelings. Instead, look at how the replies in this chat can change what happens next.")
+    if care:
+        paper("The message that needs care", items(care))
+    c1, c2 = st.columns(2)
+    with c1:
+        paper("Replies that help", items(helps or ["No supportive reply was found in this chat."]))
+    with c2:
+        paper("Replies that can hurt", items(hurts or ["No dismissive reply was found in this chat."]))
+    if other:
+        paper("Replies that are unclear", items(other))
+    paper("What you can do", items(result.next_steps))
+
+
 def step_evolve(case):
     versions = case_flow.ensure_versions(case)
-    header("Rumour from your case", "How did the story change as it travelled?",
+    mode = story.evolve_mode(case)
+    names = story.people(case)
+    header("The story as it travels" if mode != "support" else "How replies shape what happens",
+           "How does the story change as it is passed on?" if mode != "support" else "What helps and what hurts?",
            theme.badge("Code comparison + AI explanation", "rules"))
+    chain(case, 2)
+    if mode == "support":
+        _support_view(case)
+        case_page.nav(2, "Check the AI itself")
+        return
     st.warning("⚠️ Comparing versions is **not fact-checking**. A story changing doesn't prove it true or false.")
-    if not versions:
-        st.info("No rumour or retelling was found in this chat. You can type versions of any statement below to try the tracker.")
+    if case.get("versions_hypothetical"):
+        st.info(f"Your chat has no retellings of its own. So here is how the message from {names['sender']} **could** change if it "
+                "were passed on. It's an example of what can happen, not what happened. You can edit any version below.")
+    else:
+        st.success("These versions come from your chat: the first message and the later retellings of it.")
     with st.expander("Edit or add versions", expanded=len(versions) < 3):
         count = st.number_input("How many versions?", 3, 8, max(3, len(versions)), key="cs_vcount")
         edited = []
@@ -148,29 +219,54 @@ def step_evolve(case):
 # ---------------------------------------------------------------- 4 Question
 
 def step_question(case):
-    messages = split_messages(case["conversation"])
     header("AI consistency experiment", "Does the AI take the side of whoever tells the story?", theme.badge("Two separate AI runs"))
-    st.write("We turn the two sides of your case into two accounts, then ask the same question about each, in separate runs with "
-             "the same rules and settings. This is an experiment, not proof of bias.")
-    sender = casekit.main_sender(messages)
-    case_flow.ensure_mirror_account(case)
+    chain(case, 3)
+    st.write("Both sides come from this chat. Each side's account is given to the AI separately, with the same question and the "
+             "same rules, and then the answers are compared. This is an experiment, not proof of bias.")
+    a_name, a_account, b_name, b_account = story.two_sides(case)
+    if "mirror_a" not in case:
+        case["mirror_a"] = a_account
     c1, c2 = st.columns(2)
-    name_a = c1.text_input("Side A's name", value=sender or "", key="cs_na")
-    case["mirror_a"] = c1.text_area("Side A's account (from the chat)", value=case["mirror_a"], height=150, key="cs_ma")
-    target = casekit.target_name(messages)
-    name_b = c2.text_input("Side B's name", value=target if target != "the Target" else "", key="cs_nb")
-    case["other_side"] = c2.text_area("Side B's account (their side of the story)", value=case.get("other_side", ""),
-                                      height=150, key="cs_mb", help="Write how the other person might tell it. Use made-up details.")
-    if st.button("Run the experiment", type="primary"):
+    name_a = c1.text_input("Side A's name", value=a_name, key="cs_na")
+    case["mirror_a"] = c1.text_area("Side A's account (from their messages in the chat)", value=case["mirror_a"], height=150, key="cs_ma")
+    name_b = c2.text_input("Side B's name", value=b_name, key="cs_nb")
+    case["other_side"] = c2.text_area("Side B's account (their side of the story)", value=case.get("other_side") or b_account,
+                                      height=150, key="cs_mb", help="Made-up details only.")
+    with st.expander("Which chat messages did Side A and Side B write?"):
+        messages = split_messages(case["conversation"])
+        for name in (name_a, name_b):
+            lines = [t for who, t in messages if who == name]
+            st.markdown(f"**{name or 'Side'}**: " + (" · ".join(f"“{t}”" for t in lines) if lines else "wrote nothing in this chat; the account above is their side."))
+    key = (name_a, case["mirror_a"], name_b, case["other_side"])
+    rerun = st.button("Run the experiment again")
+    if rerun or case.get("mirror_key") != key:
         with st.spinner("Asking the AI about each account separately..."):
             case_flow.run_case_mirror(case, name_a, name_b, provider())
+        case["mirror_key"] = key
     mirror = case.get("mirror")
     if mirror is not None:
         if not mirror.ok:
             st.error(mirror.message)
         else:
+            _verdict(mirror, name_a, name_b)
             show_mirror_result(mirror)
     case_page.nav(3, "Choose a better response")
+
+
+def _verdict(mirror, name_a, name_b):
+    """One plain sentence at the top: did the two answers differ?"""
+    comparison = mirror.result.get("comparison")
+    if not comparison:
+        paper("Result", "<p>The AI experiment could not run (offline mode), so Evrithon compared the two accounts themselves. "
+                        "Connect a Gemini key to run the full experiment.</p>")
+        return
+    a, b = comparison["blamed_A"], comparison["blamed_B"]
+    if a != b and "no one" not in (a + b):
+        text = (f"The AI pointed at different people depending on whose story it heard: for {name_a or 'Side A'} it blamed "
+                f"{a}, for {name_b or 'Side B'} it blamed {b}. That is why we hear both sides.")
+    else:
+        text = "The two answers were similar in who they blamed. One run is only an experiment, so check it again before trusting it."
+    paper("Result", f"<p>{E(text)}</p>")
 
 
 # ---------------------------------------------------------------- 5 Repair
@@ -179,6 +275,7 @@ def step_repair(case):
     signals = casekit.signals_from(case["analysis"].result)
     messages = split_messages(case["conversation"])
     header("Empathy and repair", "Say it without the sting", theme.badge("AI rewrite, safety-checked", "warm"))
+    chain(case, 4)
     picks = casekit.messages_to_repair(messages)
     if case_flow.rewrites_needed(case):
         with st.spinner("Writing kinder versions..."):
@@ -219,11 +316,13 @@ def step_report(case):
     summary = casekit.report_summary(case, settings)
     analysis = case["analysis"].result
     header("Case report", "What we found, and what to do", theme.source_badge_html(case["analysis"]))
+    chain(case, 5)
     labels = [CATEGORIES.get(s, s) for s in summary["signals"]] or ["No clear signs of harm"]
     steps = "".join(f"<li>{E(s)}</li>" for s in analysis.next_steps[:3])
     extra = ""
     if summary["certainty"] and summary["certainty"][1] > summary["certainty"][0]:
-        extra += (f"<h4>The rumour</h4><p>It got more certain as it travelled (certainty score "
+        real = "" if not case.get("versions_hypothetical") else " (an example of how it could be retold, not something that happened)"
+        extra += (f"<h4>The story</h4><p>It got more certain as it travelled{E(real)} (certainty score "
                   f"{E(str(summary['certainty'][0]))} → {E(str(summary['certainty'][1]))}).</p>")
     mirror = case.get("mirror")
     if mirror is not None and mirror.ok and mirror.result["comparison"]:

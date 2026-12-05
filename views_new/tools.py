@@ -20,19 +20,10 @@ from views.common import bullet_list, demo_data, how_it_works, provider, show_ou
 from views.iphone_chat import show_iphone_chat
 from views_new.case_studio import evidence_panel
 from views_new.stages import tiles
+from views_new.widgets import items, paper
 from visualizations.network_view import draw_comparison, draw_network
 
 E = html.escape
-
-
-def paper(title, body_html):
-    """A light 'paper' card. body_html must already be escaped."""
-    st.html(f"<div class='evn-paper' role='region' aria-label='{E(title)}'><section><h4>{E(title)}</h4>{body_html}</section></div>")
-
-
-def items(values):
-    values = [v for v in values if v]
-    return "<ul>" + "".join(f"<li>{E(str(v))}</li>" for v in values) + "</ul>" if values else "<p class='evn-none'>Nothing to show.</p>"
 
 
 def context():

@@ -95,3 +95,19 @@ def test_live_text_is_cleaned_and_cannot_fake_a_speaker():
     from services.local_fallback import split_messages
     speakers = [s for s, _ in split_messages(full_conversation(case))]
     assert speakers == ["A", "B", "B"]
+
+
+def test_every_example_runs_all_six_stages_and_connects():
+    import json
+    demos = json.load(open(str(Path(__file__).resolve().parent.parent / "data" / "demo_cases.json")))
+    for index, demo in enumerate(demos):
+        at = _app()
+        [b for b in at.button if b.label == "Open this case"][index].click()
+        at.run()
+        for step in range(1, 6):
+            at.session_state["case_step"] = step
+            at.run()
+            assert not at.exception, (demo["name"], step, [e.value for e in at.exception])
+        case = at.session_state["case"]
+        assert case["versions"] or demo["name"] == "The Quiet Classmate"      # Evolve always has something to show
+        assert case.get("mirror") is not None                                # Question ran by itself

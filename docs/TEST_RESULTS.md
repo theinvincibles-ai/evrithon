@@ -4,7 +4,7 @@ Environment: Python 3.13, Streamlit 1.68, google-genai 3.7. No Gemini key was av
 
 ## Automated tests
 Command: `python -m pytest tests`
-Result: **176 passed, 0 failed** (the original 145 are unchanged; 31 are new, see below).
+Result: **185 passed, 0 failed** (the original 145 are unchanged; 40 are new, see below).
 
 | File | Tests | Covers |
 |---|---|---|
@@ -19,7 +19,8 @@ Result: **176 passed, 0 failed** (the original 145 are unchanged; 31 are new, se
 | test_end_to_end.py | 8 | All five modules offline; raw text never logged or printed; nothing written to disk; no print/logging/file-write code; no key-like text in repo; simulation has no AI dependency |
 | test_message_model.py | 12 | Chat order and speakers, real vs illustrative times, grouping, default "View as", chips on the right messages, "ok lol" is not support, viewer never changes the analysis, typed-message findings, common unkind phrases |
 | test_iphone_chat.py | 6 | Chips only in analysis mode, script/HTML injection escaped (text, speaker, group name), nothing hardcoded, screen-reader roles, selected message |
-| test_ui_switch.py | 7 | New UI default; switching UIs keeps the case and step; all six stages run in both UIs; home cards start each demo with its viewer; live message joins the chat and the coach replies; typed text cannot fake a speaker |
+| test_ui_switch.py | 8 | New UI default; switching UIs keeps the case and step; all six stages run in both UIs; home cards start each demo with its viewer; live message joins the chat and the coach replies; typed text cannot fake a speaker |
+| test_case_story.py | 8 | Nine examples (four with rumours); people found are really in the chat and the sender is never the viewer; retellings are stable and quote the original; Evolve mode per example; real names in the story; stage-to-stage notes; both sides come from the chat |
 | test_classmate_sim.py | 6 | Replies only from people in the chat and never the student; offline replies labelled "not AI"; unsafe/unknown/too-long AI replies dropped; none when danger words typed; none when nobody can reply |
 
 Bugs found and fixed by these tests: output filter missed "is clearly depressed"; evidence quotes were being wrongly blanked by the filter; story edits in the simulator were path-dependent (now per forwarder).
@@ -41,6 +42,8 @@ No page showed an exception.
 - Keyboard only: Tab reaches "Open this case", Enter opens it, Tab reaches the message box, typing and Enter sends a message.
 - Classic UI vs the saved baseline screenshots: the five Toolbox screens match pixel for pixel in the main area; the Case Studio screens differ only by the new sidebar "Interface" switch.
 - Switching New UI and Classic UI back and forth keeps the case.
+
+- Reworked stages: all nine examples through all six stages at 1440 px, and two at 390 px: app name bar present, a "From the last stage" strip on every stage, no exceptions, no overflow.
 
 ## Not tested
 Live Gemini with a real key (including the coach and classmate replies) and the Streamlit Community Cloud deploy.

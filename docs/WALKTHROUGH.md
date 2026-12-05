@@ -43,12 +43,13 @@ One chat becomes one story. `core/case.py` holds the **hand-offs** (plain Python
 | `views/iphone_chat.py` | Draws the iPhone Messages chat as safe HTML. | Colours, sizes |
 | `core/message_model.py` | Turns a chat into plain data for the phone: people, grouping, times, chips. No drawing, no AI. | Chip names and symbols |
 | `core/case_flow.py` | The "what happens when" steps of a case (rumour check, mirror, rewrites, live messages), used by both UIs. | Limits like 300 characters |
+| `core/case_story.py` | Who is who in the chat, the key message, example retellings, and the "From the last stage" notes that link the stages. | Wording of the notes |
 | `engines/classmate_sim.py` | The labelled pretend classmates and their safety rules. | `SIM_TASK` |
 | `views_new/*.py`, `ui/styles_new.py` | The New UI screens and styles. | Layout |
 | `data/demo_scenarios.json` | One-click made-up examples. | Add your own |
 | `data/scenarios.json` | Practice "what would you do?" stories. | Add a story |
 | `data/validation_dataset.json` | 30 made-up test cases (5 each: friendly, harassment, exclusion, rumour, ambiguous, opposing). | - |
-| `tests/` | 176 automated checks (see docs/TEST_RESULTS.md). `fakes.py` is a pretend AI used for testing. | Add a test |
+| `tests/` | 185 automated checks (see docs/TEST_RESULTS.md). `fakes.py` is a pretend AI used for testing. | Add a test |
 
 ## The Ripple Simulator rules (say these out loud in the demo)
 1. The Sender sends the message to You and a few classmates (step 1).

@@ -17,7 +17,9 @@ ROLE_COLOURS = {
 TEXT = "#e6f0f7"   # light text for the dark theme
 
 
-def draw_network(graph, result, up_to_step, seed=7):
+def draw_network(graph, result, up_to_step, seed=7, labels=None):
+    """labels: optional {role: text} so dots show real names, e.g. {'Sender': 'Neil (Sender)'} (New UI)."""
+    labels = labels or {}
     position = nx.spring_layout(graph, seed=seed)   # seeded -> same picture every time
 
     # Grey lines: who is connected to whom
@@ -38,7 +40,7 @@ def draw_network(graph, result, up_to_step, seed=7):
     figure.add_trace(go.Scatter(x=path_x, y=path_y, mode="lines", line=dict(color="#ff6b6b", width=3),
                                 hoverinfo="skip", name="Message path"))
 
-    xs, ys, colours, sizes, labels, hovers, outlines = [], [], [], [], [], [], []
+    xs, ys, colours, sizes, shown, hovers, outlines = [], [], [], [], [], [], []
     forwarded = set(result.forwarded)
     for person in graph.nodes:
         role = graph.nodes[person]["role"]
@@ -65,11 +67,11 @@ def draw_network(graph, result, up_to_step, seed=7):
         colours.append(colour)
         outlines.append("#ffffff" if changed else "#0b1a2b")
         sizes.append(26 if role != "Classmate" else 16)
-        labels.append(person if role != "Classmate" else "")
-        hovers.append(f"<b>{person}</b><br>{status}")
+        shown.append(labels.get(person, person) if role != "Classmate" else "")
+        hovers.append(f"<b>{labels.get(person, person)}</b><br>{status}")
 
     figure.add_trace(go.Scatter(
-        x=xs, y=ys, mode="markers+text", text=labels, textposition="top center",
+        x=xs, y=ys, mode="markers+text", text=shown, textposition="top center",
         hovertext=hovers, hoverinfo="text", showlegend=False, textfont=dict(color=TEXT, size=12),
         marker=dict(color=colours, size=sizes, line=dict(color=outlines, width=3)),
     ))

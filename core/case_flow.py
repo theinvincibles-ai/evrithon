@@ -7,6 +7,7 @@ between the two screens never loses anything.
 """
 
 from core import case as casekit
+from core import case_story as story
 from engines.context_analyzer import analyse
 from engines.classmate_sim import simulate_replies
 from engines.empathy_repair import rewrite
@@ -33,9 +34,23 @@ def ripple_settings(case):
 
 
 def ensure_versions(case):
-    """Find the rumour versions in the chat once, and keep them in the case."""
+    """
+    The versions of the story for the Evolve stage, found once and kept in the case:
+      - 'rumour': real retellings found in the chat
+      - 'retold': the chat has no retellings, so show how the key message COULD be passed on (case['versions_hypothetical'])
+      - 'support': someone seems to need help; there is nothing to retell, so no versions
+    """
     if "versions" not in case:
-        case["versions"] = casekit.extract_rumour_versions(split_messages(case["conversation"]))
+        messages = split_messages(case["conversation"])
+        mode = story.evolve_mode(case)
+        if mode == "rumour":
+            case["versions"] = casekit.extract_rumour_versions(messages)
+        elif mode == "retold":
+            names = story.people(case)
+            case["versions"] = story.hypothetical_retellings(story.key_message(messages), names["sender"], names["target"])
+            case["versions_hypothetical"] = True
+        else:
+            case["versions"] = []
     return case["versions"]
 
 
