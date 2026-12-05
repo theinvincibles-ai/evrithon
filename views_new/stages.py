@@ -67,9 +67,9 @@ LEGEND = ("<div class='evn-legend' aria-label='Colour guide'>"
 
 def step_trace(case):
     settings, reasons = case_flow.ripple_settings(case)
-    messages = split_messages(case["conversation"])
+    messages = split_messages(story.working_chat(case))
     names = story.people(case)
-    key = story.key_message(messages)
+    key = story.key_message(messages, case)
     header("Hypothetical simulation", "If this lands in your class chat, what happens?", theme.badge("Fixed rules, no AI", "rules"))
     chain(case, 1)
     st.markdown(f"**The story:** {names['sender']} posts “{key}” in the class chat. It is about **{names['target']}**. "
@@ -244,7 +244,7 @@ def step_question(case):
     case["other_side"] = c2.text_area("Side B's account (their side of the story)", value=case.get("other_side") or b_account,
                                       height=150, key="cs_mb", help="Made-up details only.")
     with st.expander("Which chat messages did Side A and Side B write?"):
-        messages = split_messages(case["conversation"])
+        messages = split_messages(story.working_chat(case))
         for name in (name_a, name_b):
             lines = [t for who, t in messages if who == name]
             st.markdown(f"**{name or 'Side'}**: " + (" · ".join(f"“{t}”" for t in lines) if lines else "wrote nothing in this chat; the account above is their side."))
@@ -287,10 +287,10 @@ def _verdict(mirror, name_a, name_b):
 
 def step_repair(case):
     signals = casekit.signals_from(case["analysis"].result)
-    messages = split_messages(case["conversation"])
+    messages = split_messages(story.working_chat(case))
     header("Empathy and repair", "Say it without the sting", theme.badge("AI rewrite, safety-checked", "warm"))
     chain(case, 4)
-    picks = casekit.messages_to_repair(messages)
+    picks = case_flow.repair_picks(case)
     if case_flow.rewrites_needed(case):
         with st.spinner("Writing kinder versions..."):
             case_flow.make_rewrites(case, provider())

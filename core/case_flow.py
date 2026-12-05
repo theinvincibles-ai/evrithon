@@ -28,6 +28,26 @@ def start_case(text, context, other_side, llm):
     return case, outcome
 
 
+def sync_typed(case, llm):
+    """
+    The student typed something worrying or not: every stage must use it. So the whole case is analysed again
+    on 'original chat + typed lines', and everything worked out from the old chat is thrown away to be redone.
+    """
+    key = tuple(item["text"] for item in story.typed_messages(case))
+    if case.get("typed_key") == key:
+        return
+    case["typed_key"] = key
+    outcome = analyse(story.working_chat(case), case.get("context", ""), llm)
+    if outcome.ok:
+        case["analysis"] = outcome
+    for name in ("versions", "versions_hypothetical", "rumour_key"):
+        case.pop(name, None)
+    for name in ("tracking", "rumour_outcome", "mirror", "scenario", "choice"):
+        case[name] = None
+    case["rewrites"] = []
+    case["ai_cache"] = {}
+
+
 def ripple_settings(case):
     """Ripple settings made from the case signals (plus the saved seed)."""
     signals = casekit.signals_from(case["analysis"].result)
@@ -42,13 +62,13 @@ def ensure_versions(case):
       - 'support': someone seems to need help; there is nothing to retell, so no versions
     """
     if "versions" not in case:
-        messages = split_messages(case["conversation"])
+        messages = split_messages(story.working_chat(case))
         mode = story.evolve_mode(case)
         if mode == "rumour":
             case["versions"] = casekit.extract_rumour_versions(messages)
         elif mode == "retold":
             names = story.people(case)
-            case["versions"] = story.hypothetical_retellings(story.key_message(messages), names["sender"], names["target"])
+            case["versions"] = story.hypothetical_retellings(story.key_message(messages, case), names["sender"], names["target"])
             case["versions_hypothetical"] = True
         else:
             case["versions"] = []
@@ -75,7 +95,7 @@ def explain_rumour(case, llm):
 def ensure_mirror_account(case):
     """Side A's account, made from the main sender's lines (once)."""
     if "mirror_a" not in case:
-        messages = split_messages(case["conversation"])
+        messages = split_messages(story.working_chat(case))
         sender = casekit.main_sender(messages)
         case["mirror_a"] = casekit.account_from_speaker(messages, sender) if sender else ""
     return case["mirror_a"]
@@ -86,13 +106,25 @@ def run_case_mirror(case, name_a, name_b, llm):
     return case["mirror"]
 
 
+def repair_picks(case):
+    """Messages to rewrite kindly: the student's own worrying message first, then the hurtful lines the word rules find."""
+    picks = []
+    mine = story.typed_concern(case)
+    if mine:
+        picks.append((mine.get("speaker") or case.get("viewer") or "You", mine["text"]))
+    for pair in casekit.messages_to_repair(split_messages(story.working_chat(case))):
+        if pair[1] not in [text for _, text in picks]:
+            picks.append(pair)
+    return picks[:2]
+
+
 def rewrites_needed(case):
-    return bool(not case["rewrites"] and casekit.messages_to_repair(split_messages(case["conversation"])))
+    return bool(not case["rewrites"] and repair_picks(case))
 
 
 def make_rewrites(case, llm):
     """Kinder versions of the hurtful messages (once, cached in the case)."""
-    picks = casekit.messages_to_repair(split_messages(case["conversation"]))
+    picks = repair_picks(case)
     case["rewrites"] = [rewrite(text, llm) for _, text in picks]
     case["rewrite_sources"] = picks
     return case["rewrites"]
@@ -154,6 +186,7 @@ def send_live_message(case, text, llm, classmates=False):
     live.append({"speaker": me, "text": text, "sim": False, "cats": cats})
     case["coach"] = {"text": text, "outcome": outcome}
     case["sim_note"] = ""
+    sync_typed(case, llm)
     if classmates:
         names = [s for s, _ in split_messages(full_conversation(case)) if s not in (me, "(unknown)")]
         replies, sim_outcome = simulate_replies(full_conversation(case), list(dict.fromkeys(names)), llm)
@@ -182,7 +215,8 @@ def explain_sim(case, facts, llm):
 
 
 def replies_review(case, llm):
-    return cached(case, "replies", case["conversation"], lambda: review_replies(case["conversation"], llm))
+    chat = story.working_chat(case)
+    return cached(case, "replies", chat, lambda: review_replies(chat, llm))
 
 
 def summary_for(case, facts, llm):

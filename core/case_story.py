@@ -12,6 +12,27 @@ from core.schemas import CATEGORIES
 from services.local_fallback import NEGATIVE, RULES, split_messages
 
 DISTRESS = RULES["emotional_distress"]
+CONCERNING = {"harassment_or_threat", "potentially_hurtful", "social_exclusion", "manipulation", "unverified_rumour",
+              "repeated_targeting", "emotional_distress"}
+
+
+def typed_messages(case):
+    """The student's own typed messages (never the pretend classmates' replies)."""
+    return [item for item in case.get("live", []) if not item.get("sim")]
+
+
+def working_chat(case):
+    """The chat every stage works from: the original lines plus what the student typed. Pretend replies are left out."""
+    me = case.get("viewer") or "You"
+    lines = [case["conversation"].rstrip()]
+    lines += [f"{item.get('speaker') or me}: {item['text']}" for item in typed_messages(case)]
+    return "\n".join(lines)
+
+
+def typed_concern(case):
+    """The student's latest typed message that the coach found worrying (so the stages follow it), or None."""
+    worrying = [item for item in typed_messages(case) if set(item.get("cats", [])) & CONCERNING]
+    return worrying[-1] if worrying else None
 
 
 def _mentioned(messages, sender):
@@ -67,14 +88,26 @@ def sender_person(messages, target=None, viewer=None):
 
 def people(case):
     """{'sender', 'target', 'you'}: real names from the chat (or generic words if unknown)."""
-    messages = split_messages(case["conversation"])
-    target = target_person(messages)
+    messages = split_messages(working_chat(case))
     viewer = case.get("viewer")
+    mine = typed_concern(case)
+    if mine:
+        # The student typed the worrying message, so it is the one followed. The person it is aimed at is whoever spoke just before.
+        speaker = mine.get("speaker") or viewer or "You"
+        position = max(i for i, (name, text) in enumerate(messages) if text == mine["text"])
+        before = [name for name, _ in messages[:position] if name not in (speaker, "(unknown)")]
+        target = before[-1] if before else target_person(messages[:position] or messages)
+        return {"target": target, "sender": speaker, "you": viewer or "You"}
+    target = target_person(messages)
     return {"target": target, "sender": sender_person(messages, target, viewer) or "the Sender", "you": viewer or "You"}
 
 
-def key_message(messages):
-    """The message to follow through the stages: the rumour's first line, else the most hurtful, else the sad one, else the last."""
+def key_message(messages, case=None):
+    """The message to follow through the stages: the student's own worrying message, else the rumour's first line,
+    else the most hurtful, else the sad one, else the last."""
+    mine = typed_concern(case) if case else None
+    if mine:
+        return mine["text"]
     versions = casekit.extract_rumour_versions(messages)
     if versions:
         return versions[0]
@@ -89,7 +122,9 @@ def key_message(messages):
 
 def evolve_mode(case):
     """'rumour' (the chat has real retellings), 'support' (someone seems to need help) or 'retold' (could be passed on)."""
-    messages = split_messages(case["conversation"])
+    messages = split_messages(working_chat(case))
+    if typed_concern(case):
+        return "retold"     # the student's own message is the one to follow
     if len(casekit.extract_rumour_versions(messages)) >= 3:
         return "rumour"
     signals = casekit.signals_from(case["analysis"].result) if case.get("analysis") else []
@@ -131,7 +166,7 @@ def chain_note(case, step):
         return ""
     names = people(case)
     signals = [CATEGORIES.get(s, s).lower() for s in casekit.signals_from(result)] or ["no clear signs of harm"]
-    key = key_message(split_messages(case["conversation"]))
+    key = key_message(split_messages(working_chat(case)), case)
     quote = f"“{key[:80]}{'…' if len(key) > 80 else ''}”"
     if step == 1:
         return (f"Understand found {', '.join(signals)}. So the pretend class below is set up to react strongly, and the message "
@@ -167,7 +202,7 @@ def chain_note(case, step):
 
 def two_sides(case):
     """(name_a, account_a, name_b, account_b): both sides pulled from the chat. B uses the example's own account if it has one."""
-    messages = split_messages(case["conversation"])
+    messages = split_messages(working_chat(case))
     names = people(case)
     a_name = names["sender"] if names["sender"] != "the Sender" else ""
     b_name = names["target"] if names["target"] != "the Target" else ""

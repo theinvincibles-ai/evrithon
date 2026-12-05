@@ -153,7 +153,7 @@ def rumour():
     if case and case.get("versions"):
         st.button("Use the rumour from my Case Studio", on_click=_load_case_rumour)
         with st.expander("Source chat from my case"):
-            show_iphone_chat(build_chat_model(case["conversation"], case["analysis"].result if case.get("analysis") else None),
+            show_iphone_chat(build_chat_model(story.working_chat(case), case["analysis"].result if case.get("analysis") else None),
                              analysis_mode=True, show_caption=False)
     count = st.number_input("How many versions?", min_value=3, max_value=8, key="mut_count", value=3)
     versions = [st.text_area("Original (version 1)" if i == 0 else f"Version {i + 1}", key=f"mut_v{i}", height=70)

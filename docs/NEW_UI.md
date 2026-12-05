@@ -48,3 +48,6 @@ Context Intelligence, Rumour Tracker, AI Mirror and Empathy. Busy AI answers are
 - The chips come from the analysis evidence (AI or offline rules) and from fixed word rules. Fixed rules cannot
   catch every unkind message; no chip does not mean "fine".
 - The pretend classmates are made up. They are not real people and not a prediction of how real people react.
+
+## Your typed message flows through every stage
+When you type a message in the phone, the whole case is analysed again on "original chat + what you typed" (pretend classmate replies are left out). If the coach finds your message worrying, Trace, Evolve, Question, Repair and the Report all follow it: you become the sender, the person you replied to is the target, and it is the message that is retold, tested and rewritten kindly. Tests: `tests/test_typed_flows_through.py`.
