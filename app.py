@@ -10,7 +10,7 @@ import streamlit as st
 import config
 from ui import styles_new
 from views import case_page, context_page, empathy_page, mirror_page, mutation_page, ripple_page, theme
-from views_new import case_studio
+from views_new import case_studio, tools
 
 UI_OPTIONS = ["New UI", "Classic UI"]
 
@@ -63,14 +63,15 @@ if new_ui:
     styles_new.inject()
 case_screen = case_studio.show if new_ui else case_page.show
 
+t = tools if new_ui else None
 pages = {
     "Case Studio": [st.Page(case_screen, title="Case Studio", icon="🧭", url_path="case", default=True)],
     "Toolbox (explore each tool)": [
-        st.Page(context_page.show, title="Context Intelligence", icon="🔍", url_path="context"),
-        st.Page(ripple_page.show, title="Ripple Simulator", icon="🌊", url_path="ripple"),
-        st.Page(mutation_page.show, title="Rumour Mutation Tracker", icon="🧬", url_path="rumour"),
-        st.Page(mirror_page.show, title="AI Integrity Mirror", icon="🪞", url_path="mirror"),
-        st.Page(empathy_page.show, title="Empathy & Repair Studio", icon="💛", url_path="empathy"),
+        st.Page(t.context if t else context_page.show, title="Context Intelligence", icon="🔍", url_path="context"),
+        st.Page(t.ripple if t else ripple_page.show, title="Ripple Simulator", icon="🌊", url_path="ripple"),
+        st.Page(t.rumour if t else mutation_page.show, title="Rumour Mutation Tracker", icon="🧬", url_path="rumour"),
+        st.Page(t.mirror if t else mirror_page.show, title="AI Integrity Mirror", icon="🪞", url_path="mirror"),
+        st.Page(t.empathy if t else empathy_page.show, title="Empathy & Repair Studio", icon="💛", url_path="empathy"),
     ],
 }
 st.navigation(pages).run()

@@ -13,7 +13,7 @@ from core.message_model import build_chat_model, message_findings
 from core.schemas import CATEGORIES
 from services.local_fallback import split_messages
 from views import case_page, theme
-from views_new import stages
+from views_new import home, stages
 from views.common import show_escalation, show_warnings
 from views.iphone_chat import show_iphone_chat
 
@@ -101,7 +101,7 @@ STEP_FUNCTIONS = [step_understand, stages.step_trace, stages.step_evolve, stages
 def show():
     case = st.session_state.get("case")
     if case is None:
-        case_page.start_screen()
+        home.show()
         return
     step = st.session_state.get("case_step", 0)
     st.markdown(theme.stepper([s[0] for s in case_page.STEPS], [s[1] for s in case_page.STEPS], step),

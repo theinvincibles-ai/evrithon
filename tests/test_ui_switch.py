@@ -60,3 +60,15 @@ def test_all_six_stages_run_in_both_uis():
             at.session_state["case_step"] = step
             at.run()
             assert not at.exception, (ui, step, [e.value for e in at.exception])
+
+
+def test_home_cards_start_each_demo_case_with_its_viewer():
+    for index, viewer in enumerate(["Isha", "Rohan", "Priya"]):
+        at = _app()
+        opens = [b for b in at.button if b.label == "Open this case"]
+        assert len(opens) == 3
+        opens[index].click()
+        at.run()
+        assert not at.exception
+        assert at.session_state["case"]["viewer"] == viewer
+        assert at.session_state["case_step"] == 0
