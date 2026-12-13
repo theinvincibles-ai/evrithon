@@ -14,6 +14,7 @@ import streamlit as st
 
 from core import case as casekit
 from core import case_flow
+from core import case_story as story
 from core.schemas import CATEGORIES
 from engines.ripple_simulator import EXTRA_ACTIONS, PRIMARY_ACTIONS, build_network, simulate
 from services.local_fallback import split_messages
@@ -290,7 +291,7 @@ def step_question(case):
                 theme.badge("Two separate AI runs"))
     st.write("We turn the two sides of your case into two accounts, then ask the same question about each, "
              "in separate runs with the same rules and settings. This is an experiment, not proof of bias.")
-    sender = casekit.main_sender(messages)
+    sender = story.main_sender(case, messages)
     case_flow.ensure_mirror_account(case)
     c1, c2 = st.columns(2)
     name_a = c1.text_input("Side A's name", value=sender or "", key="cs_na")
@@ -316,7 +317,7 @@ def step_repair(case):
     messages = split_messages(case["conversation"])
     signals = casekit.signals_from(analysis)
     step_header("Empathy and repair", "Say it without the sting", theme.badge("AI rewrite, safety-checked", "warm"))
-    picks = casekit.messages_to_repair(messages)
+    picks = case_flow.repair_picks(case)
     if case_flow.rewrites_needed(case):
         with st.spinner("Writing kinder versions..."):
             case_flow.make_rewrites(case, provider())
@@ -334,7 +335,7 @@ def step_repair(case):
         st.caption(f"Kept: {outcome.result.intent_kept}  ·  Changed: " + "; ".join(outcome.result.what_changed)
                    + "  ·  " + ("AI-generated" if outcome.source == "ai" else "offline rules, not AI"))
     st.write("")
-    scenario = casekit.scenario_for(signals)
+    scenario = casekit.scenario_for(signals, story.ai(case)["severity"])
     st.markdown("<div class='evr-tag'>Practise the real choice · written in advance, not AI-generated</div>", unsafe_allow_html=True)
     case["choice"] = play_scenario(scenario, key_prefix="case_")
     st.info("It's never the targeted person's job to fix this alone. A trusted adult can help.")

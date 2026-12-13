@@ -11,9 +11,13 @@ A Case starts with a chat. Each step uses what the step before found:
 
 IMPORTANT: every function here is plain Python (no AI). The AI only runs inside the engines.
 That means the hand-offs are predictable, and we can test them.
+In live mode the AI's deep reading (checked in core/ai_reading.py) DECIDES the inputs: who is who, which messages,
+how tempting the chat is to forward, how serious it is. The plain code here only turns those inputs into numbers.
 """
 
 import re
+
+from core import ai_reading
 
 from engines.empathy_repair import load_scenarios
 from engines.ripple_simulator import RippleSettings, simulate
@@ -69,6 +73,50 @@ def ripple_settings_from(signals, seed=7):
         share += 0.10
         reasons.append("Exclusion found: the group may go along with it (+10%).")
     return RippleSettings(share_chance=round(min(share, 0.9), 2), mutation_chance=mutation, seed=seed), reasons
+
+
+# The Ripple formula stays FIXED on purpose: the same inputs always give the same numbers, so anyone can check them.
+# In live mode the AI chooses the INPUTS (words like "high"); these tables turn the words into numbers.
+PULL_TO_SHARE = {"low": 0.25, "medium": 0.45, "high": 0.65}
+EXAGGERATION_TO_MUTATION = {"low": 0.1, "medium": 0.2, "high": 0.3}
+SEVERITY_BONUS = {"moderate": 0.05, "severe": 0.10}
+HARM = {"potentially_hurtful", "harassment_or_threat", "manipulation", "social_exclusion", "repeated_targeting",
+        "unverified_rumour"}
+
+
+def ripple_settings_ai(analysis, seed=7):
+    """
+    Set up the Ripple Simulator from the AI's reading of the WHOLE chat. Returns (RippleSettings, reasons),
+    or None if the AI gave no spread judgement (then use ripple_settings_from, the word-rule version).
+      share chance  = AI's 'pull to forward': low 25%, medium 45%, high 65%
+                      + 5% if the AI rated the worst harm 'moderate', +10% if 'severe'
+                      + 5% if the AI saw the chat getting worse over time (rising)
+      mutation      = AI's 'exaggeration': low 10%, medium 20%, high 30%
+      (never above 0.9)
+    """
+    spread = getattr(analysis, "spread", None) if analysis is not None else None
+    if spread is None:
+        return None
+    share = PULL_TO_SHARE[spread.forward_pull]
+    why = f" ({spread.reason})" if spread.reason else ""
+    reasons = [f"AI judgement: pull to forward this chat is {spread.forward_pull.upper()}{why}. "
+               f"Fixed rule: {spread.forward_pull} = {int(share * 100)}% share chance."]
+    worst = ai_reading.worst_severity(analysis, HARM)
+    if worst in SEVERITY_BONUS:
+        share += SEVERITY_BONUS[worst]
+        reasons.append(f"AI judgement: the worst harm here is {worst.upper()}. Fixed rule: +{int(SEVERITY_BONUS[worst] * 100)}%.")
+    if getattr(analysis, "escalation", "") == "rising":
+        share += 0.05
+        reasons.append("AI judgement: the chat gets worse over time. Fixed rule: +5%.")
+    mutation = EXAGGERATION_TO_MUTATION[spread.exaggeration]
+    reasons.append(f"AI judgement: chance of being exaggerated when retold is {spread.exaggeration.upper()}. "
+                   f"Fixed rule: {int(mutation * 100)}% chance each retelling changes the story.")
+    return RippleSettings(share_chance=round(min(share, 0.9), 2), mutation_chance=mutation, seed=seed), reasons
+
+
+def ripple_settings_for(analysis, seed=7):
+    """The AI-judged setup when the AI gave one, else the word-rule setup from the signals."""
+    return ripple_settings_ai(analysis, seed) or ripple_settings_from(signals_from(analysis) if analysis else [], seed)
 
 
 def target_name(messages, speakers_ok=True):
@@ -135,11 +183,17 @@ def messages_to_repair(messages, limit=2):
     return picked
 
 
-def scenario_for(signals):
-    """Pick the practice story that matches the strongest signal. Falls back to the first story."""
+def scenario_for(signals, severity=None):
+    """Pick the practice story that matches the strongest signal. Falls back to the first story.
+    severity: {signal: 'mild'/'moderate'/'severe'} from the AI. When given, the MOST SERIOUS signal in this chat
+    picks the story (ties keep the fixed order below)."""
     bank = load_scenarios()
     by_title = {s.title: s for s in bank}
-    for signal, title in SCENARIO_FOR_SIGNAL:
+    order = list(SCENARIO_FOR_SIGNAL)
+    if severity:
+        rank = ai_reading.SEVERITY_ORDER
+        order.sort(key=lambda pair: -rank.get(severity.get(pair[0], ""), 0))   # stable sort keeps ties in order
+    for signal, title in order:
         if signal in signals and title in by_title:
             return by_title[title]
     return bank[0]

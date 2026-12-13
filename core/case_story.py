@@ -7,6 +7,7 @@ and what did the previous stage find (the "From the last stage" strip).
 
 import re
 
+from core import ai_reading
 from core import case as casekit
 from core.schemas import CATEGORIES
 from services.local_fallback import NEGATIVE, RULES, split_messages
@@ -27,6 +28,38 @@ def working_chat(case):
     lines = [case["conversation"].rstrip()]
     lines += [f"{item.get('speaker') or me}: {item['text']}" for item in typed_messages(case)]
     return "\n".join(lines)
+
+
+def ai(case):
+    """The AI's deep reading of the working chat, checked against the real messages (see core/ai_reading.py).
+    Offline (or if the AI's numbers do not fit the chat) every value is empty and the word rules are used."""
+    result = case["analysis"].result if case and case.get("analysis") else None
+    return ai_reading.read(result, split_messages(working_chat(case)))
+
+
+def main_sender(case, messages=None):
+    """Who started the trouble: the AI's answer if it checks out, else the word rules' guess."""
+    messages = messages if messages is not None else split_messages(working_chat(case))
+    reading = ai(case)
+    if reading["sender"] or reading["deep"]:
+        return reading["sender"]
+    return casekit.main_sender(messages)
+
+
+def rumour_versions(case, messages):
+    """The rumour and its retellings: chosen by the AI (live) or by word overlap (offline rules)."""
+    reading = ai(case)
+    if reading["rumour"] or reading["deep"]:
+        return [messages[i][1] for i in reading["rumour"] if i < len(messages)]
+    return casekit.extract_rumour_versions(messages)
+
+
+def repair_lines(case, messages, limit=2):
+    """(speaker, text) of messages worth rewriting kindly: the AI's choice (live) or the word rules (offline)."""
+    reading = ai(case)
+    if reading["repair"] or reading["deep"]:
+        return [messages[i] for i in reading["repair"] if i < len(messages)][:limit]
+    return casekit.messages_to_repair(messages, limit=limit)
 
 
 def typed_concern(case):
@@ -98,8 +131,10 @@ def people(case):
         before = [name for name, _ in messages[:position] if name not in (speaker, "(unknown)")]
         target = before[-1] if before else target_person(messages[:position] or messages)
         return {"target": target, "sender": speaker, "you": viewer or "You"}
-    target = target_person(messages)
-    return {"target": target, "sender": sender_person(messages, target, viewer) or "the Sender", "you": viewer or "You"}
+    reading = ai(case)
+    target = reading["target"] or target_person(messages)
+    sender = reading["sender"] if reading["sender"] and reading["sender"] != target else sender_person(messages, target, viewer)
+    return {"target": target, "sender": sender or "the Sender", "you": viewer or "You"}
 
 
 def key_message(messages, case=None):
@@ -108,6 +143,10 @@ def key_message(messages, case=None):
     mine = typed_concern(case) if case else None
     if mine:
         return mine["text"]
+    if case:
+        index = ai(case)["key"]
+        if index is not None and index < len(messages):
+            return messages[index][1]       # the AI chose it after reading the whole chat
     versions = casekit.extract_rumour_versions(messages)
     if versions:
         return versions[0]
@@ -125,10 +164,10 @@ def evolve_mode(case):
     messages = split_messages(working_chat(case))
     if typed_concern(case):
         return "retold"     # the student's own message is the one to follow
-    if len(casekit.extract_rumour_versions(messages)) >= 3:
+    if len(rumour_versions(case, messages)) >= 3:
         return "rumour"
     signals = casekit.signals_from(case["analysis"].result) if case.get("analysis") else []
-    if "emotional_distress" in signals and not casekit.messages_to_repair(messages, limit=1):
+    if "emotional_distress" in signals and not repair_lines(case, messages, limit=1):
         return "support"
     return "retold"
 
@@ -172,7 +211,7 @@ def chain_note(case, step):
         return (f"Understand found {', '.join(signals)}. So the pretend class below is set up to react strongly, and the message "
                 f"we follow is {quote} from {names['sender']}, about {names['target']}.")
     if step == 2:
-        settings, _ = casekit.ripple_settings_from(casekit.signals_from(result), seed=int(case.get("seed", 7)))
+        settings, _ = casekit.ripple_settings_for(result, seed=int(case.get("seed", 7)))
         before, after = casekit.risk_before_after(settings)
         reach = f"Trace showed that if {quote} is forwarded it could reach {before['people_who_saw_it']} of {before['people_in_network']} people. "
         mode = evolve_mode(case)

@@ -4,7 +4,7 @@ Read this so you can explain and change any part live. The big idea:
 **the AI only *reads and explains*. Normal Python code does the safety checks, the simulation and all the numbers.**
 
 ## The Case Studio idea
-One chat becomes one story. `core/case.py` holds the **hand-offs** (plain Python, no AI): signals → Ripple settings, rumour messages → Mutation Tracker versions, speakers → Mirror accounts, hurtful messages → rewrites, signals → matching practice story. `views/case_page.py` draws the six screens. The Toolbox pages are the original screens for each engine.
+One chat becomes one story. **Live AI:** Gemini reads the whole chat as numbered messages and decides who is who, the tone and severity of each message, whether it gets worse over time, which messages each stage uses and how tempting it is to forward (`core/ai_reading.py` checks it first). The Ripple formula stays fixed: the AI picks the inputs (low/medium/high), fixed tables turn them into numbers. **Offline:** `core/case.py` holds the word-rule **hand-offs** (plain Python, no AI): signals → Ripple settings, rumour messages → Mutation Tracker versions, speakers → Mirror accounts, hurtful messages → rewrites, signals → matching practice story. `views/case_page.py` draws the six screens. The Toolbox pages are the original screens for each engine.
 
 ## How one request flows
 1. You type text and press a button (a file in `views/`).
@@ -20,6 +20,7 @@ One chat becomes one story. `core/case.py` holds the **hand-offs** (plain Python
 | File | What it does (simple version) | Try changing |
 |---|---|---|
 | `app.py` | Sets up the page, the sidebar (privacy note, offline switch, Clear session) and the menu (Case Studio + Toolbox). | The sidebar text |
+| `core/ai_reading.py` | Checks Gemini's deep reading of the whole chat (who is who, which message to follow, rumour retellings, lines to rewrite, chips, severity) against the REAL chat before any stage uses it. Wrong numbers or names → ignored, word rules used instead. No AI. | Nothing usually |
 | `core/case.py` | The hand-offs between steps (see above) and the report numbers. Short, readable functions. | The share-chance rules in `ripple_settings_from` |
 | `views/case_page.py` | The six Case Studio screens. | Step titles, button labels |
 | `views/theme.py` | Colours, fonts and the small HTML pieces (chat bubbles, stat tiles). Teal = analysis, amber = kindness, coral = risk. Escapes user text. | The colours at the top |
