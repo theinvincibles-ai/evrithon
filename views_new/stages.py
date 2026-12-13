@@ -70,7 +70,9 @@ def step_trace(case):
     messages = split_messages(story.working_chat(case))
     names = story.people(case)
     key = story.key_message(messages, case)
-    header("Hypothetical simulation", "If this lands in your class chat, what happens?", theme.badge("Fixed rules, no AI", "rules"))
+    ai_inputs = casekit.ripple_settings_ai(case["analysis"].result) is not None
+    header("Hypothetical simulation", "If this lands in your class chat, what happens?",
+           theme.badge("AI-judged inputs, fixed simulation rules" if ai_inputs else "Fixed rules, no AI", "rules"))
     chain(case, 1)
     st.markdown(f"**The story:** {names['sender']} posts “{key}” in the class chat. It is about **{names['target']}**. "
                 f"It reaches **{names['you']}** (you) and some classmates. Choose what you do, and watch what the rest of a "
@@ -318,7 +320,7 @@ def step_repair(case):
         st.caption("The right-hand phone shows suggestions only. Nothing is sent anywhere. Times on the phones are illustrative.")
     st.write("")
     st.markdown("<div class='evn-tag'>Practise the real choice · written in advance, not AI-generated</div>", unsafe_allow_html=True)
-    case["choice"] = play_scenario(casekit.scenario_for(signals), key_prefix="case_")
+    case["choice"] = play_scenario(casekit.scenario_for(signals, story.ai(case)["severity"]), key_prefix="case_")
     st.info("It's never the targeted person's job to fix this alone. A trusted adult can help.")
     case_page.nav(4, "See my case report")
 

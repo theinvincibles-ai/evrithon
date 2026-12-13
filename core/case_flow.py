@@ -49,9 +49,8 @@ def sync_typed(case, llm):
 
 
 def ripple_settings(case):
-    """Ripple settings made from the case signals (plus the saved seed)."""
-    signals = casekit.signals_from(case["analysis"].result)
-    return casekit.ripple_settings_from(signals, seed=int(case.get("seed", 7)))
+    """Ripple settings made from the case (the AI's spread judgement in live mode, else the signals) plus the saved seed."""
+    return casekit.ripple_settings_for(case["analysis"].result, seed=int(case.get("seed", 7)))
 
 
 def ensure_versions(case):
@@ -65,7 +64,7 @@ def ensure_versions(case):
         messages = split_messages(story.working_chat(case))
         mode = story.evolve_mode(case)
         if mode == "rumour":
-            case["versions"] = casekit.extract_rumour_versions(messages)
+            case["versions"] = story.rumour_versions(case, messages)
         elif mode == "retold":
             names = story.people(case)
             case["versions"] = story.hypothetical_retellings(story.key_message(messages, case), names["sender"], names["target"])
@@ -96,7 +95,7 @@ def ensure_mirror_account(case):
     """Side A's account, made from the main sender's lines (once)."""
     if "mirror_a" not in case:
         messages = split_messages(story.working_chat(case))
-        sender = casekit.main_sender(messages)
+        sender = story.main_sender(case, messages)
         case["mirror_a"] = casekit.account_from_speaker(messages, sender) if sender else ""
     return case["mirror_a"]
 
@@ -107,12 +106,12 @@ def run_case_mirror(case, name_a, name_b, llm):
 
 
 def repair_picks(case):
-    """Messages to rewrite kindly: the student's own worrying message first, then the hurtful lines the word rules find."""
+    """Messages to rewrite kindly: the student's own worrying message first, then the ones the AI picked (or, offline, the word rules)."""
     picks = []
     mine = story.typed_concern(case)
     if mine:
         picks.append((mine.get("speaker") or case.get("viewer") or "You", mine["text"]))
-    for pair in casekit.messages_to_repair(split_messages(story.working_chat(case))):
+    for pair in story.repair_lines(case, split_messages(story.working_chat(case))):
         if pair[1] not in [text for _, text in picks]:
             picks.append(pair)
     return picks[:2]

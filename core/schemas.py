@@ -25,6 +25,16 @@ CATEGORIES = {
 }
 LEVELS = ["okay", "unclear", "concerning", "serious"]
 CONFIDENCE = ["low", "medium", "high"]
+SEVERITY = ["none", "mild", "moderate", "severe"]          # how serious a sign is IN THIS CHAT (AI judgement)
+PULL = ["low", "medium", "high"]                          # how tempting a chat is to forward / exaggerate
+ESCALATION = ["calming", "steady", "rising", "mixed", "unclear"]   # how the chat changes over time
+ROLES = ["started_it", "joined_in", "targeted", "supporter", "bystander", "neutral"]
+MESSAGE_LABELS = list(CATEGORIES) + ["pressure_to_share"]
+
+
+def _pick(value, allowed, default):
+    value = str(value).strip().lower().replace(" ", "_")
+    return value if value in allowed else default
 
 
 class CategoryFinding(BaseModel):
@@ -32,6 +42,12 @@ class CategoryFinding(BaseModel):
     confidence: str = "low"
     evidence: str = Field("", description="a SHORT quote from the conversation")
     reason: str = ""
+    severity: str = Field("", description="none, mild, moderate or severe - how serious it is in THIS chat")
+
+    @field_validator("severity")
+    @classmethod
+    def known_severity(cls, value):
+        return _pick(value, SEVERITY, "")
 
     @field_validator("category")
     @classmethod
@@ -46,6 +62,52 @@ class CategoryFinding(BaseModel):
         return value if value in CONFIDENCE else "low"
 
 
+class MessageReading(BaseModel):
+    """The AI's reading of ONE numbered message, using the whole chat around it."""
+    number: int = Field(0, description="the message number shown in [brackets]")
+    speaker: str = ""
+    role: str = Field("neutral", description="started_it, joined_in, targeted, supporter, bystander or neutral")
+    tone: str = Field("", description="2-4 words, e.g. 'joking', 'mocking', 'worried'")
+    labels: List[str] = Field([], description="category ids that fit THIS message (or pressure_to_share)")
+    severity: str = "none"
+    note: str = Field("", description="one short sentence: why, given what came before")
+
+    @field_validator("role")
+    @classmethod
+    def known_role(cls, value):
+        return _pick(value, ROLES, "neutral")
+
+    @field_validator("severity")
+    @classmethod
+    def known_severity(cls, value):
+        return _pick(value, SEVERITY, "none")
+
+    @field_validator("labels")
+    @classmethod
+    def known_labels(cls, value):
+        return [v for v in (_pick(x, MESSAGE_LABELS, "") for x in value) if v]
+
+
+class PeopleReading(BaseModel):
+    """Who is who in the chat (names exactly as written in the chat)."""
+    main_sender: str = Field("", description="who started or drove the hurtful/rumour messages ('' if nobody)")
+    target: str = Field("", description="who the messages are about or aimed at ('' if nobody)")
+    joined_in: List[str] = []
+    supporters: List[str] = []
+
+
+class SpreadReading(BaseModel):
+    """The AI's judgement of how this chat could spread. The simulator turns these words into numbers with FIXED rules."""
+    forward_pull: str = Field("medium", description="low, medium or high: how tempting is it to forward?")
+    exaggeration: str = Field("low", description="low, medium or high: how likely is it to be exaggerated when retold?")
+    reason: str = ""
+
+    @field_validator("forward_pull", "exaggeration")
+    @classmethod
+    def known_pull(cls, value):
+        return _pick(value, PULL, "medium")
+
+
 class ContextAnalysis(BaseModel):
     summary: str
     overall_level: str = "unclear"
@@ -57,12 +119,27 @@ class ContextAnalysis(BaseModel):
     possible_impact: str = ""
     next_steps: List[str] = []
     trusted_adult_suggested: bool = False
+    # ---- the deeper AI reading (empty in offline mode; then the stages use the word rules instead)
+    how_i_read_it: List[str] = Field([], description="3-6 short steps of how you reasoned about the WHOLE chat")
+    escalation: str = Field("unclear", description="calming, steady, rising, mixed or unclear")
+    escalation_note: str = ""
+    people: PeopleReading = PeopleReading()
+    message_readings: List[MessageReading] = []
+    key_message: int = Field(0, description="number of the ONE message the case should follow (0 = none)")
+    rumour_messages: List[int] = Field([], description="numbers of the original rumour then each retelling, in order")
+    repair_messages: List[int] = Field([], description="numbers of up to 2 messages most worth rewriting kindly")
+    spread: SpreadReading | None = None
 
     @field_validator("overall_level")
     @classmethod
     def known_level(cls, value):
         value = str(value).strip().lower()
         return value if value in LEVELS else "unclear"
+
+    @field_validator("escalation")
+    @classmethod
+    def known_escalation(cls, value):
+        return _pick(value, ESCALATION, "unclear")
 
 
 # ---------------- Rumour Mutation Tracker ----------------

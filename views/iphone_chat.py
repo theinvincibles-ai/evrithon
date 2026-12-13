@@ -112,7 +112,7 @@ def _flag_class(annotations):
 def _chips(annotations):
     parts = []
     for a in annotations:
-        source = "rule check" if a["source"] == "rules" else "from the analysis"
+        source = {"rules": "rule check", "ai_reading": "AI read it in context"}.get(a["source"], "from the analysis")
         rules = " rules" if a["source"] == "rules" else ""
         parts.append(f'<span class="evp-chip {E(a["kind"])}{rules}" title="{E(a["label"])} ({source})">'
                      f'<i aria-hidden="true">{E(a["symbol"])}</i>{E(a["label"])}'

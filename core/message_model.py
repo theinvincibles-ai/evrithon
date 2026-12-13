@@ -20,6 +20,7 @@ TWO IMPORTANT HONESTY RULES
 import hashlib
 import re
 
+from core import ai_reading
 from services.local_fallback import RULES, split_messages
 
 # Colours for avatars (picked from the person's name, so each person keeps the same colour every time)
@@ -153,16 +154,30 @@ def _evidence_matches(evidence, message_text):
     return quote in text or text in quote
 
 
-def annotate(messages, analysis, source_label="analysis"):
+def annotate(messages, analysis, source_label="analysis", simulated_positions=None):
     """
     Work out which messages carry which annotations. Returns a list (one entry per message) of lists of dicts:
       {"key", "label", "symbol", "kind", "source"}
-    Two sources, both shown honestly:
+    LIVE AI with a deep reading: the chips come ONLY from the AI's reading of each message in the context of the
+    whole chat (no word rules), so a joke between friends is not flagged just because of one rude-sounding word.
+    Otherwise two sources, both shown honestly:
       "analysis": the message contains a quote the analysis gave as evidence (AI or offline rules)
       "rules":    Evrithon's fixed word-pattern check found the same kind of pattern in the message
+    simulated_positions: positions of pretend-classmate replies (the AI never read those, so they get no AI chips).
     Annotations never depend on who the viewer is.
     """
     result = [[] for _ in messages]
+    simulated_positions = set(simulated_positions or [])
+    real_positions = [i for i in range(len(messages)) if i not in simulated_positions]
+    reading = ai_reading.read(analysis, [(messages[i]["speaker"], messages[i]["text"]) for i in real_positions])
+    if reading["deep"]:
+        for working_index, labels in reading["per_message"].items():
+            position = real_positions[working_index]
+            for key in labels:
+                if key in ANNOTATION_INFO and not any(item["key"] == key for item in result[position]):
+                    label, symbol, kind = ANNOTATION_INFO[key]
+                    result[position].append({"key": key, "label": label, "symbol": symbol, "kind": kind, "source": "ai_reading"})
+        return result
 
     def add(index, key, source):
         if any(item["key"] == key for item in result[index]):
@@ -224,7 +239,7 @@ def build_chat_model(raw_text, analysis=None, viewer=None, group_name="", prefer
     is_group = len(names) > 2
     title = group_name or (", ".join(names[:3]) if is_group else next((n for n in names if n != viewer), "Messages"))
 
-    annotations = annotate(parsed, analysis)
+    annotations = annotate(parsed, analysis, simulated_positions=(simulated or {}).keys())
     # Extra findings read from ONE typed message on its own (live practice chat), shown as 'analysis' chips
     for position, keys in (extra_findings or {}).items():
         if 0 <= position < len(annotations):
@@ -259,5 +274,6 @@ def message_findings(model, index):
     """The annotations of one message, as short plain sentences (used by 'Look closer at a message')."""
     if index is None or not 0 <= index < len(model["messages"]):
         return []
-    sources = {"analysis": "found in the analysis evidence", "rules": "found by Evrithon's fixed word-pattern check"}
+    sources = {"analysis": "found in the analysis evidence", "rules": "found by Evrithon's fixed word-pattern check",
+               "ai_reading": "the AI's reading of this message in the context of the whole chat"}
     return [f"{a['symbol']} {a['label']} ({sources.get(a['source'], a['source'])})" for a in model["messages"][index]["annotations"]]
