@@ -233,13 +233,30 @@ def simulation_facts(action_label, extras_labels, metrics, rows, try_next=None):
     return "\n".join(lines)
 
 
-def summary_facts(case, summary):
-    """Plain-text facts for the AI case summary."""
+def hide_names(text, case):
+    """
+    Swap real names for roles before text goes to the AI: the sender -> 'the Sender', the person it is about -> 'the Target',
+    the student -> 'You', anyone else in the chat -> 'a classmate'. story.narrate() puts the names back on screen.
+    """
     names = people(case)
+    swaps = {names["sender"]: "the Sender", names["target"]: "the Target", names["you"]: "You"}
+    for speaker, _ in split_messages(working_chat(case)):
+        swaps.setdefault(speaker, "a classmate")
+    for name in sorted(swaps, key=len, reverse=True):
+        if name and name not in ("You", "the Sender", "the Target", "(unknown)") and len(name) > 1:
+            text = re.sub(rf"\b{re.escape(name)}\b", swaps[name], text)
+    return text
+
+
+def summary_facts(case, summary):
+    """
+    Plain-text facts for the AI case summary.
+    PRIVACY: roles only (the Sender, the Target, You). Real names are swapped out by hide_names().
+    """
     result = case["analysis"].result
     signals = [CATEGORIES.get(s, s) for s in summary["signals"]] or ["no clear signs of harm"]
     lines = [f"Signs found: {', '.join(signals)}. {result.summary}",
-             f"People: {names['sender']} (sender), {names['target']} (the person it is about), {names['you']} (the student).",
+             "People: the Sender (sender), the Target (the person it is about), You (the student).",
              f"If the message is forwarded it could reach {summary['saw_before']} of {summary['people']} people (risk {summary['risk_before']}/100); "
              f"with verify, report, tell an adult and support: {summary['saw_after']} people (risk {summary['risk_after']}/100)."]
     if summary["certainty"]:
@@ -248,4 +265,4 @@ def summary_facts(case, summary):
     for outcome in case.get("rewrites", []):
         if outcome.ok:
             lines.append(f"A kinder version was written: {outcome.result.rewrite}")
-    return "\n".join(lines)
+    return hide_names("\n".join(lines), case)

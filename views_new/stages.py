@@ -367,8 +367,10 @@ def step_report(case):
         wrapped = case_flow.summary_for(case, story.summary_facts(case, summary), provider())
     if wrapped.ok:
         w = wrapped.result
-        paper("Evrithon's short summary", f"<p>{E(w.summary)}</p>" + "<h4>What could help or hurt</h4>" + items(w.what_helped_or_hurt)
-              + "<h4>Next steps</h4>" + items(w.next_steps))
+        names = story.people(case)
+        show = lambda t: story.narrate(t, names)     # put real names back, on screen only
+        paper("Evrithon's short summary", f"<p>{E(show(w.summary))}</p>" + "<h4>What could help or hurt</h4>"
+              + items([show(t) for t in w.what_helped_or_hurt]) + "<h4>Next steps</h4>" + items([show(t) for t in w.next_steps]))
         ai_badge(wrapped)
     st.download_button("Download the report (text file)", data=casekit.report_markdown(case, settings),
                        file_name="evrithon-case-report.md", mime="text/markdown")

@@ -59,3 +59,24 @@ def test_offline_explanation_uses_rule_numbers():
     out = coach.explain_simulation(facts, None, m)
     assert out.source != "ai"
     assert any("+15 points" in w for w in out.result.why_it_spread)
+
+
+def test_case_summary_facts_have_roles_not_names():
+    import json
+    from pathlib import Path
+
+    from core import case as casekit
+    from core import case_flow
+    from services.local_fallback import split_messages
+
+    demos = json.loads((Path(__file__).resolve().parent.parent / "data" / "demo_cases.json").read_text())
+    for demo in demos:
+        case, _ = case_flow.start_case(demo["conversation"], "", demo.get("other_side", ""), None)
+        case["viewer"] = demo["viewer"]
+        settings, _ = case_flow.ripple_settings(case)
+        facts = story.summary_facts(case, casekit.report_summary(case, settings))
+        for speaker in {s for s, _ in split_messages(demo["conversation"])}:
+            if speaker not in ("You", "(unknown)"):
+                assert not __import__("re").search(rf"\b{speaker}\b", facts), (demo["name"], speaker)
+        names = story.people(case)
+        assert names["target"] not in facts or names["target"] == "the Target", demo["name"]
