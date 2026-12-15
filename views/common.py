@@ -23,7 +23,7 @@ def provider():
     """The AI provider, or None if we're offline. The user can switch AI off in the sidebar."""
     if st.session_state.get("force_offline"):
         return None
-    return get_provider()
+    return get_provider(st.session_state)
 
 
 def source_badge(outcome):

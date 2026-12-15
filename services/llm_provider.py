@@ -13,7 +13,9 @@ The class LLMProvider is a "provider abstraction": if we ever switch to another 
 company, we only need to write a new class with the same generate() method.
 """
 
+import hashlib
 import json
+import random
 import re
 import time
 
@@ -37,7 +39,15 @@ Rules you must always follow:
 
 
 ATTEMPTS = 3          # tries per model name for busy/slow answers
-WAITS = [2, 5]        # seconds to wait between tries
+BASE_WAIT = 1.5       # seconds; the wait doubles each try (1.5, 3, ...) plus a little random "jitter"
+TIME_BUDGET = 100     # seconds: never keep the student waiting longer than this for one answer; then use offline mode
+COOLDOWN = 90         # seconds to skip a model after it was overloaded (503) or too slow (504) in this session
+THINKING_LEVEL = "LOW"   # Gemini 3 models: less "thinking" = faster answers and fewer time-outs for our short reading tasks
+
+
+def backoff_wait(attempt):
+    """Exponential backoff with jitter: wait longer each try, and not at exactly the same moment as everyone else."""
+    return BASE_WAIT * (2 ** attempt) + random.uniform(0, 1)
 
 
 class ProviderError(Exception):
@@ -87,11 +97,21 @@ class LLMProvider:
         prompt += "\n\n".join(wrap_user_text(label, text) for label, text in user_parts)
         prompt += "\n\nReturn JSON that matches this JSON schema:\n" + json.dumps(schema.model_json_schema())
 
+        # Same request again in this session (e.g. the page redraws)? Reuse the good answer instead of calling Gemini again.
+        cache = self.__dict__.setdefault("answers", {})
+        key = hashlib.sha256((schema.__name__ + str(temperature) + prompt).encode()).hexdigest()
+        if key in cache:
+            return schema.model_validate(cache[key])
+
         last_problem = None
         for attempt in range(2):   # try at most twice
             raw = self.generate_text(SYSTEM_RULES, prompt, temperature)
             try:
-                return schema.model_validate(extract_json(raw))
+                answer = schema.model_validate(extract_json(raw))
+                if len(cache) > 50:
+                    cache.clear()
+                cache[key] = answer.model_dump()
+                return answer
             except Exception as problem:
                 last_problem = problem
                 prompt += "\n\nYour last reply was not valid JSON for the schema. Reply with JSON only."
@@ -107,6 +127,9 @@ class GeminiProvider(LLMProvider):
             raise ProviderError("no_key", "No Gemini API key found.")
         self.models = models or config.get_model_list()
         self.model_used = self.models[0]
+        self.answers = {}               # good answers already received in this session (no repeat calls)
+        self.resting_until = {}         # model -> time when it can be tried again after a 503/504
+        self.no_thinking_setting = set()
         if client is not None:          # tests pass in a fake client
             self.client = client
         else:
@@ -119,15 +142,18 @@ class GeminiProvider(LLMProvider):
 
     def _call_once(self, model, system, prompt, temperature):
         from google.genai import types
-        response = self.client.models.generate_content(
-            model=model,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=system,
-                temperature=temperature,
-                response_mime_type="application/json",
-            ),
-        )
+        settings = dict(system_instruction=system, temperature=temperature, response_mime_type="application/json")
+        if model not in self.no_thinking_setting:
+            settings["thinking_config"] = types.ThinkingConfig(thinking_level=THINKING_LEVEL)
+        try:
+            response = self.client.models.generate_content(model=model, contents=prompt,
+                                                           config=types.GenerateContentConfig(**settings))
+        except Exception as error:
+            # An older model may not accept the thinking setting: remember that and ask again without it.
+            if "thinking" in str(error).lower() and "thinking_config" in settings:
+                self.no_thinking_setting.add(model)
+                return self._call_once(model, system, prompt, temperature)
+            raise
         return response.text
 
     def read_image(self, instruction, data, mime):
@@ -157,8 +183,13 @@ class GeminiProvider(LLMProvider):
         Turn every kind of failure into a ProviderError.
         """
         tried = []   # (model, kind, error) for EVERY failed try, so the real first problem is never hidden
-        for model in self.models:
+        now = time.time()
+        ready = [m for m in self.models if self.resting_until.get(m, 0) <= now]
+        resting = [m for m in self.models if m not in ready]
+        for model in ready + resting:      # same order, but a model that was just overloaded goes to the back
             stop_everything = False
+            if tried and time.time() - now > TIME_BUDGET:
+                break
             for attempt in range(ATTEMPTS):
                 try:
                     text = self._call_once(model, system, prompt, temperature)
@@ -176,14 +207,18 @@ class GeminiProvider(LLMProvider):
                     if kind == "auth":
                         stop_everything = True     # a bad key will fail for every model
                         break
-                    if kind == "other":
-                        break                      # an unknown refusal won't fix itself: try the next model name now
-                    if attempt < ATTEMPTS - 1:
-                        time.sleep(WAITS[attempt])  # busy or slow: wait a moment and try again
+                    if kind in ("other", "timeout"):
+                        if kind == "timeout":
+                            self.resting_until[model] = time.time() + COOLDOWN
+                        break                      # an unknown refusal or a very slow model: try the next model name now
+                    if attempt < ATTEMPTS - 1 and time.time() - now < TIME_BUDGET:
+                        time.sleep(backoff_wait(attempt))  # busy or slow: wait a bit longer each time, then try again
                         continue
-                    # Still failing after retries. No internet or very slow answers will fail for every model, so stop.
-                    # A busy (overloaded) or rate-limited model: try the next model name.
-                    stop_everything = kind in ("network", "timeout")
+                    # Still failing after retries. No internet will fail for every model, so stop.
+                    # A busy (overloaded) or rate-limited model: let it rest for a while and try the next model name.
+                    if kind in ("busy", "rate_limit"):
+                        self.resting_until[model] = time.time() + COOLDOWN
+                    stop_everything = kind == "network"
                     break
             if stop_everything:
                 break
@@ -226,6 +261,9 @@ def classify_error(error):
     """Look at an error and decide what kind of problem it is."""
     text = (str(error) + " " + type(error).__name__).lower()
     code = getattr(error, "code", None) or getattr(error, "status_code", None)
+    if code in (500, 502, 503, 504) or "unavailable" in text or "overloaded" in text or "high demand" in text \
+            or "deadline_exceeded" in text:
+        return "busy"   # Gemini's servers are busy (503) or ran out of time on their side (504): wait, retry, try another model
     if "timeout" in text or "timed out" in text or "deadline" in text:
         return "timeout"
     if code == 429 or "resource_exhausted" in text or "quota" in text or "rate" in text and "limit" in text:
@@ -234,9 +272,8 @@ def classify_error(error):
         return "auth"
     if code == 404 or "not found" in text or "is not supported" in text:
         return "model"
-    if code in (500, 502, 503, 504) or "unavailable" in text or "overloaded" in text or "internal" in text \
-            or "servererror" in text:
-        return "busy"   # Gemini's servers are briefly busy: worth waiting and trying again
+    if "internal" in text or "servererror" in text:
+        return "busy"
     if code == 400 and "api key" in text:
         return "auth"
     if "connect" in text or "network" in text or "resolve" in text:
@@ -244,15 +281,24 @@ def classify_error(error):
     return "other"
 
 
-def get_provider():
-    """Return a ready GeminiProvider, or None if there is no key (then the app runs offline)."""
+def get_provider(store=None):
+    """
+    Return a ready GeminiProvider, or None if there is no key (then the app runs offline).
+    store: a dict that lives for one user's session (st.session_state). The provider is kept there, so its
+    saved answers and "resting" models are remembered for that user only, and never shared with other users.
+    """
     key = config.get_api_key()
     if not key:
         return None
+    if store is not None and store.get("gemini_provider") is not None:
+        return store["gemini_provider"]
     try:
-        return GeminiProvider(key)
+        provider = GeminiProvider(key)
     except Exception:
         return None
+    if store is not None:
+        store["gemini_provider"] = provider
+    return provider
 
 
 def health_check():
