@@ -85,9 +85,8 @@ def start_screen():
     st.text_input("Optional: what's the background?", key="case_ctx")
     st.caption("Use made-up names. Phone numbers, emails, links and IDs are hidden before anything is analysed.")
     if st.button("Start the case", type="primary"):
-        with st.spinner("Reading the conversation..."):
-            case, outcome = case_flow.start_case(st.session_state.get("case_text", ""), st.session_state.get("case_ctx", ""),
-                                                 st.session_state.get("case_other", ""), provider())
+        case, outcome = case_flow.start_case(st.session_state.get("case_text", ""), st.session_state.get("case_ctx", ""),
+                                             st.session_state.get("case_other", ""), provider(), ai_later=True)
         if case is None:
             st.error(outcome.message)
             return

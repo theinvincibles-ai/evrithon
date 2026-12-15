@@ -17,15 +17,30 @@ from engines.mutation_tracker import explain, track
 from services.local_fallback import split_messages
 
 
-def start_case(text, context, other_side, llm):
-    """Analyse the chat and make a new case. Returns (case or None, outcome)."""
-    outcome = analyse(text, context, llm)
+def start_case(text, context, other_side, llm, ai_later=False):
+    """
+    Analyse the chat and make a new case. Returns (case or None, outcome).
+    ai_later=True: open the case INSTANTLY with the quick offline reading, and mark it so the page asks Gemini
+    right after it has drawn (see finish_ai_reading). The student never stares at a blank screen.
+    """
+    outcome = analyse(text, context, None if ai_later else llm)
     if not outcome.ok:
         return None, outcome
     case = casekit.new_case(text, context)
     case["analysis"] = outcome
     case["other_side"] = other_side
+    case["ai_pending"] = bool(ai_later and llm is not None)
     return case, outcome
+
+
+def finish_ai_reading(case, llm):
+    """Ask Gemini for the reading that start_case(ai_later=True) skipped. Returns True if the AI answered."""
+    if not case.get("ai_pending"):
+        return False
+    case["ai_pending"] = False
+    if llm is None:
+        return False
+    return retry_analysis(case, llm)
 
 
 def retry_analysis(case, llm):

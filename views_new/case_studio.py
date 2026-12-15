@@ -89,7 +89,10 @@ def step_understand(case):
     st.markdown(theme.source_badge_html(outcome), unsafe_allow_html=True)
     show_escalation(outcome.escalation)
     show_warnings(outcome)
-    if outcome.source != "ai":
+    if case.get("ai_pending"):
+        st.info("🤖 **Gemini is reading the chat...** Until it answers you see the quick offline check below. "
+                "The page updates by itself in a few seconds.")
+    elif outcome.source != "ai":
         st.warning("📏 **Offline rules (not AI).** " + (outcome.ai_error or ""))
         llm = provider()
         if llm is not None and st.button("🔄 Try the AI again", key="cs_retry_ai"):
@@ -164,3 +167,11 @@ def show():
                              default=step, key=f"case_jump_{step}", on_change=case_page.jump_to, args=(step,),
                              label_visibility="collapsed")
     STEP_FUNCTIONS[step](case)
+    if case.get("ai_pending"):
+        # The page is already on screen. NOW ask Gemini (the slow part), then redraw with the AI reading.
+        with st.spinner("🤖 Gemini is reading the chat..."):
+            answered = case_flow.finish_ai_reading(case, provider())
+        demo = _cases_by_text(case)
+        if answered and demo:
+            home.EXAMPLE_READINGS[demo["conversation"]] = case["analysis"]
+        st.rerun()

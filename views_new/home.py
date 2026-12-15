@@ -28,8 +28,19 @@ BLURBS = {
 }
 
 
+# Gemini's readings of the built-in EXAMPLE chats (made-up sample data, the same for everyone), kept while the app runs.
+# The first visitor waits for Gemini once; after that the example opens instantly with the AI reading.
+# Chats a student types are never stored here.
+EXAMPLE_READINGS = {}
+
+
 def _start(demo):
-    case, outcome = case_flow.start_case(demo["conversation"], demo["context"], demo["other_side"], provider())
+    llm = provider()
+    saved = EXAMPLE_READINGS.get(demo["conversation"]) if llm is not None else None
+    case, outcome = case_flow.start_case(demo["conversation"], demo["context"], demo["other_side"],
+                                         None if saved is not None else llm, ai_later=True)
+    if case is not None and saved is not None:
+        case["analysis"] = saved
     if case is None:
         st.error(outcome.message)
         return
