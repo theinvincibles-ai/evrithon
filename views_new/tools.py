@@ -14,15 +14,15 @@ from engines.coach import explain_simulation
 from engines.empathy_repair import rewrite
 from engines.integrity_mirror import DEFAULT_QUESTION, run_mirror
 from engines.mutation_tracker import explain, track
-from engines.ripple_simulator import (EXTRA_ACTIONS, PRIMARY_ACTIONS, RippleSettings, build_network,
+from engines.ripple_simulator import (EXTRA_ACTIONS, PRIMARY_ACTIONS, RippleSettings, best_next_choice, build_network,
                                       compare_paths, simulate)
 from engines.ripple_simulator import __doc__ as RULES_TEXT
-from views import context_page, empathy_page, mirror_page, mutation_page, theme
+from views import context_page, empathy_page, mirror_page, mutation_page
 from views.common import bullet_list, demo_data, how_it_works, provider, show_outcome_top
 from views.iphone_chat import show_iphone_chat
 from views_new.case_studio import evidence_panel
 from views_new.stages import tiles
-from views_new.widgets import items, paper
+from views_new.widgets import coach_panel, items, paper
 from visualizations.network_view import draw_comparison, draw_network
 
 E = html.escape
@@ -64,10 +64,16 @@ def context():
 
 # ---------------------------------------------------------------- Ripple Simulator
 
+def _try_choice(action, extras):
+    """Button callback for "Try this choice": set the choice widgets before the page draws again."""
+    st.session_state["rp_action"] = action
+    st.session_state["rp_extras"] = list(extras)
+
+
 def ripple():
     st.title("🌊 Ripple Simulator")
-    st.caption("⚙️ Fixed rules, no AI decides anything here. A **hypothetical educational simulation** of a made-up class, "
-               "not a prediction about real people.")
+    st.caption("⚙️ The numbers come from fixed rules, no AI decides anything here. The AI coach only explains them. "
+               "A **hypothetical educational simulation** of a made-up class, not a prediction about real people.")
     st.write("A hurtful, unverified message about a classmate (the **Target**) lands in your class group chat. "
              "The **Sender** posts it and it reaches **You**. What will you do?")
     with st.expander("⚙️ Change the pretend class (settings)"):
@@ -81,8 +87,8 @@ def ripple():
         seed = c3.number_input("Seed (same seed = same class)", 0, 9999, 7)
     settings = RippleSettings(class_size, friends_each, share_chance, mutation_chance, sender_contacts, report_delay, 8, int(seed))
     col1, col2 = st.columns(2)
-    action = col1.radio("Your main choice", list(PRIMARY_ACTIONS), format_func=PRIMARY_ACTIONS.get)
-    extras = col2.multiselect("You can also...", list(EXTRA_ACTIONS), format_func=EXTRA_ACTIONS.get)
+    action = col1.radio("Your main choice", list(PRIMARY_ACTIONS), format_func=PRIMARY_ACTIONS.get, key="rp_action")
+    extras = col2.multiselect("You can also...", list(EXTRA_ACTIONS), format_func=EXTRA_ACTIONS.get, key="rp_extras")
     result = simulate(settings, action, extras)
     m = result.metrics
     risk = m["unresolved_risk"]
@@ -110,22 +116,15 @@ def ripple():
     table = pd.DataFrame(rows)[["Your choice", "people_who_saw_it", "saw_changed_version", "spread_steps", "target_saw_it", "unresolved_risk"]]
     table.columns = ["Your choice", "Saw it", "Saw changed version", "Steps", "Target saw it", "Unresolved risk"]
     st.dataframe(table, hide_index=True, use_container_width=True)
-    names = {"sender": "The Sender", "target": "The Target", "you": "You"}
-    facts = story.simulation_facts(names, "a hurtful, unverified message", PRIMARY_ACTIONS[action], [EXTRA_ACTIONS[e] for e in extras], m,
+    try_next = best_next_choice(settings, action, extras)
+    facts = story.simulation_facts(PRIMARY_ACTIONS[action], [EXTRA_ACTIONS[e] for e in extras], m,
                                    [{"label": r["Your choice"], "saw": r["people_who_saw_it"], "risk": r["unresolved_risk"]}
-                                    for r in rows if r["Your choice"] != PRIMARY_ACTIONS[action]])
+                                    for r in rows if r["Your choice"] != PRIMARY_ACTIONS[action]], try_next)
     memo = st.session_state.setdefault("ripple_ai", {})
     if memo.get("key") != facts:
         with st.spinner("Evrithon is explaining the result..."):
-            memo.update(key=facts, value=explain_simulation(facts, provider()))
-    explained = memo["value"]
-    if explained.ok:
-        e = explained.result
-        paper("Evrithon explains this result", f"<p>{E(e.what_happened)}</p>" + (f"<p>{E(e.what_made_the_difference)}</p>" if e.what_made_the_difference else "")
-              + "<h4>What you could try</h4>" + items(e.what_to_try))
-        st.markdown(theme.source_badge_html(explained), unsafe_allow_html=True)
-        if explained.source != "ai" and explained.ai_error:
-            st.caption("AI not used here: " + explained.ai_error)
+            memo.update(key=facts, value=explain_simulation(facts, provider(), m, try_next))
+    coach_panel(memo["value"], m, try_next, _try_choice, "rp_try_next")
     with st.expander("💡 How this works (the exact rules)"):
         st.markdown(RULES_TEXT.split("THE RULES (in plain words)")[1].replace("\n ", "\n"))
 

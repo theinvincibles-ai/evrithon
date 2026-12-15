@@ -14,6 +14,7 @@ import re
 
 from core import orchestrator
 from core.schemas import (CATEGORIES, CaseSummary, MessageCoaching, ReplyItem, ReplyReview, SimulationExplanation)
+from services.llm_provider import ProviderError
 from services.local_fallback import RULES, offline_context_analysis, offline_rewrite
 
 COACH_TASK = """A student is practising a chat and just typed the LAST message ("Message" below). The earlier chat is only context.
@@ -27,12 +28,15 @@ Help the student think before sending. Judge ONLY the typed message.
 - why_it_helps: one sentence about why the kinder version is better (empty if no kinder version).
 - uncertainty: what you cannot know from text alone."""
 
-SIM_EXPLAIN_TASK = """Explain a pretend-class simulation to a student aged 11-14 in simple words. The numbers were made by fixed rules;
-you must only explain them and never change or invent numbers.
-- what_happened: 2-3 sentences using the real names and numbers in the facts.
-- what_made_the_difference: one or two sentences comparing the student's choice with the other choices.
-- what_to_try: 2-3 kind, practical actions. Never suggest revenge or public shaming.
-Remind them this is a hypothetical simulation, not a prediction about real people."""
+SIM_EXPLAIN_TASK = """You are a kind coach explaining a pretend-class simulation to a student aged 11-14, in simple words.
+The numbers were made by fixed rules. You must only explain them: never change a number, never invent a number,
+and only use numbers that appear in the facts. The facts use roles (the Sender, the Target, You), not real names; keep it that way.
+- why_it_spread: 2-3 short bullet sentences on WHY the message spread as far as it did (or why it stopped).
+  Use the score parts in the facts to say which part added the most points.
+- what_happened: one sentence summary with the main numbers.
+- what_made_the_difference: one sentence on why the "Try next" choice in the facts gives a lower risk (empty if there is none).
+- what_to_try: 1-2 kind, practical actions. Never suggest revenge or public shaming.
+This is a hypothetical simulation, not a prediction about real people."""
 
 REPLY_TASK = """Below is a chat in which someone seems upset or in need of support. Look at each reply written AFTER their first
 upset message. For each reply, say whether it HELPS, HURTS or is UNCLEAR for the person who reached out, and why in one short sentence.
@@ -73,11 +77,40 @@ def coach_message(chat_before, message, llm):
 
 # ---------------------------------------------------------------- 2. what the simulation means
 
-def explain_simulation(facts, llm):
+def numbers_match(explanation, facts):
+    """True if every number the AI wrote also appears in the facts (so the AI cannot make up a score)."""
+    allowed = set(re.findall(r"\d+", facts))
+    texts = [explanation.what_happened, explanation.what_made_the_difference, *explanation.why_it_spread, *explanation.what_to_try]
+    return all(n in allowed for text in texts for n in re.findall(r"\d+", text or ""))
+
+
+def offline_sim_explanation(metrics, try_next=None):
+    """Fixed-text explanation made only from the rule numbers (used with no key, no internet, or a bad AI answer)."""
+    parts = metrics.get("risk_parts", {})
+    why = [f"{metrics['people_who_saw_it']} of {metrics['people_in_network']} people saw it, over {metrics['spread_steps']} step(s)."]
+    if metrics["saw_changed_version"]:
+        why.append(f"{metrics['saw_changed_version']} people saw a changed version of the story.")
+    if parts.get("target_alone"):
+        why.append("The Target saw it and nobody supported them (+15 points).")
+    if parts.get("nobody_reported"):
+        why.append("Nobody reported it or told a trusted adult (+15 points).")
+    return SimulationExplanation(
+        what_happened=why[0], why_it_spread=why,
+        what_made_the_difference=("The same pretend people act each time, so only the choice changes the result." if try_next else ""),
+        what_to_try=["Pause before forwarding anything.", "Support the person it is about, and tell a trusted adult."])
+
+
+def explain_simulation(facts, llm, metrics=None, try_next=None):
+    """facts: plain text made by case_story.simulation_facts (roles only, no real names). metrics: the rule numbers for offline text."""
     def ai(provider, clean):
-        return provider.generate(SIM_EXPLAIN_TASK, [("Facts", clean["Facts"])], SimulationExplanation)
+        answer = provider.generate(SIM_EXPLAIN_TASK, [("Facts", clean["Facts"])], SimulationExplanation)
+        if not numbers_match(answer, clean["Facts"]):
+            raise ProviderError("malformed", "The AI used a number that is not in the rules' result, so the offline explanation is shown.")
+        return answer
 
     def offline(clean):
+        if metrics:
+            return offline_sim_explanation(metrics, try_next)
         return SimulationExplanation(
             what_happened=clean["Facts"].split("\n")[0],
             what_made_the_difference="Compare the choice cards: the same pretend people act each time, so only your choice changes the result.",

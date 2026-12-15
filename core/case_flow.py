@@ -210,8 +210,8 @@ def cached(case, name, key, make):
     return store[name]["value"]
 
 
-def explain_sim(case, facts, llm):
-    return cached(case, "sim", facts, lambda: explain_simulation(facts, llm))
+def explain_sim(case, facts, llm, metrics=None, try_next=None):
+    return cached(case, "sim", facts, lambda: explain_simulation(facts, llm, metrics, try_next))
 
 
 def replies_review(case, llm):

@@ -35,6 +35,7 @@ One chat becomes one story. `core/case.py` holds the **hand-offs** (plain Python
 | `services/local_fallback.py` | Offline mode: simple word-pattern rules for analysis, rewrite and questions. | The `RULES` lists |
 | `engines/context_analyzer.py` | Module A: the instructions we give the AI for reading a chat. | The `TASK` text |
 | `engines/ripple_simulator.py` | Module B: builds a network with NetworkX and spreads the message by fixed rules. **Read the rules at the top of the file.** | `VERIFY_FACTOR` etc. |
+| `engines/coach.py` (`explain_simulation`) | Ripple **AI coach**: Gemini explains *why* it spread, using only roles and the rule numbers (no real names, no chat text). Any number not in the rules' result makes it fall back to the offline text. The score bar and "Try next" (`best_next_choice`) come from the fixed rules. | `numbers_match` |
 | `engines/mutation_tracker.py` | Module C: compares versions word by word (`difflib`) and spots certainty, doubt, exaggeration, source and number changes. | Word lists at the top |
 | `engines/integrity_mirror.py` | Module D: two separate AI calls with the same question; code counts "sure" words and blame names. | `CERTAIN` / `HEDGE` lists |
 | `engines/empathy_repair.py` | Module E: instructions for rewriting, perspective questions and new stories. | The task texts |

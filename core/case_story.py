@@ -211,15 +211,25 @@ def two_sides(case):
     return a_name, a_account, b_name, b_account
 
 
-def simulation_facts(names, key, action_label, extras_labels, metrics, rows):
-    """Plain-text facts for the AI to explain. Every number here was made by the fixed simulation rules."""
-    lines = [f"{names['sender']} posted \"{key}\" about {names['target']} in a class chat. {names['you']} is the student choosing what to do.",
+def simulation_facts(action_label, extras_labels, metrics, rows, try_next=None):
+    """
+    Plain-text facts for the AI coach. Every number here was made by the fixed simulation rules.
+    PRIVACY: only roles (the Sender, the Target, You) and numbers. No real names and no chat messages are sent.
+    """
+    parts = metrics.get("risk_parts", {})
+    lines = ["The Sender posted a hurtful, unverified message about the Target in a pretend class chat. You are the student choosing what to do.",
              f"Choice: {action_label}." + (f" Also: {', '.join(extras_labels)}." if extras_labels else ""),
-             f"Result: {metrics['people_who_saw_it']} of {metrics['people_in_network']} people saw it, {metrics['saw_changed_version']} saw a "
-             f"changed version, unresolved risk {metrics['unresolved_risk']} out of 100. "
-             f"{names['target']} {'saw it' if metrics['target_saw_it'] else 'did not see it'} and "
-             f"{'was' if metrics['target_supported'] else 'was not'} supported."]
+             f"Result: {metrics['people_who_saw_it']} of {metrics['people_in_network']} people saw it over {metrics['spread_steps']} steps, "
+             f"{metrics['people_who_forwarded']} forwarded it, {metrics['saw_changed_version']} saw a changed version, "
+             f"unresolved risk {metrics['unresolved_risk']} out of 100. "
+             f"The Target {'saw it' if metrics['target_saw_it'] else 'did not see it'} and "
+             f"{'was' if metrics['target_supported'] else 'was not'} supported.",
+             f"Score parts: people who saw it {parts.get('saw_it', 0)}, changed version {parts.get('changed_version', 0)}, "
+             f"Target saw it with no support {parts.get('target_alone', 0)}, nobody reported or told an adult {parts.get('nobody_reported', 0)}."]
     lines += [f"Other choice '{r['label']}': {r['saw']} people saw it, risk {r['risk']}." for r in rows]
+    if try_next:
+        lines.append(f"Try next: {try_next['label']}: {try_next['metrics']['people_who_saw_it']} people saw it, "
+                     f"risk {try_next['metrics']['unresolved_risk']}.")
     return "\n".join(lines)
 
 

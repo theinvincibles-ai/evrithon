@@ -282,6 +282,15 @@ def calculate_metrics(graph, result, removed_step, target_supported_step, adult_
     risk += 15 if (target_saw and not target_supported) else 0
     risk += 15 if (removed_step is None and not adult_involved) else 0
 
+    # The same four parts, kept separately so the app can show "where your points came from".
+    # (This only splits up the score above. It does not change it.)
+    risk_parts = {
+        "saw_it": round(50 * exposure_share),
+        "changed_version": round(20 * changed_share),
+        "target_alone": 15 if (target_saw and not target_supported) else 0,
+        "nobody_reported": 15 if (removed_step is None and not adult_involved) else 0,
+    }
+
     return {
         "people_in_network": people,
         "people_who_saw_it": exposed,
@@ -295,6 +304,7 @@ def calculate_metrics(graph, result, removed_step, target_supported_step, adult_
         "removed_on_step": removed_step,
         "trusted_adult_involved": adult_involved,
         "unresolved_risk": round(risk),
+        "risk_parts": risk_parts,
     }
 
 
@@ -307,3 +317,32 @@ def compare_paths(settings, extras=()):
     baseline = simulate(settings, "forward", ()).metrics
     rows.append({"Your choice": "Forward, and do nothing else (worst case)", **baseline})
     return rows
+
+
+def choice_label(action, extras=()):
+    """'Verify before sharing (ask for a source) + Report it to the group moderator' style label."""
+    return " + ".join([PRIMARY_ACTIONS[action]] + [EXTRA_ACTIONS[e] for e in EXTRA_ACTIONS if e in extras])
+
+
+def best_next_choice(settings, action, extras=()):
+    """
+    "Try next": run EVERY main choice with EVERY mix of extra actions on the same pretend class (3 x 16 = 48 runs)
+    and return the one with the lowest risk. Ties go to the choice with fewer extra actions (easier to do).
+    Returns None if nothing beats the student's own choice. The AI never picks this: the fixed rules do.
+    """
+    from itertools import combinations
+
+    current = simulate(settings, action, extras).metrics["unresolved_risk"]
+    best = None
+    names = list(EXTRA_ACTIONS)
+    for size in range(len(names) + 1):
+        for combo in combinations(names, size):
+            for main in PRIMARY_ACTIONS:
+                if main == action and set(combo) == set(extras):
+                    continue
+                m = simulate(settings, main, combo).metrics
+                if best is None or m["unresolved_risk"] < best["metrics"]["unresolved_risk"]:
+                    best = {"action": main, "extras": list(combo), "metrics": m, "label": choice_label(main, combo)}
+    if best is None or best["metrics"]["unresolved_risk"] >= current:
+        return None
+    return best

@@ -153,6 +153,7 @@ class MessageCoaching(BaseModel):
 
 class SimulationExplanation(BaseModel):
     what_happened: str
+    why_it_spread: List[str] = []
     what_made_the_difference: str = ""
     what_to_try: List[str] = []
 

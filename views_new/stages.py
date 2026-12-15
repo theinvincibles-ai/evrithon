@@ -17,7 +17,7 @@ from core import case_flow
 from core import case_story as story
 from core.message_model import annotate, build_chat_model
 from core.schemas import CATEGORIES
-from engines.ripple_simulator import EXTRA_ACTIONS, PRIMARY_ACTIONS, build_network, simulate
+from engines.ripple_simulator import EXTRA_ACTIONS, PRIMARY_ACTIONS, best_next_choice, build_network, simulate
 from services.local_fallback import split_messages
 from services.local_fallback import RULES
 from views import case_page, theme
@@ -25,7 +25,7 @@ from views.common import bullet_list, provider
 from views.empathy_page import play_scenario
 from views.iphone_chat import show_iphone_chat
 from views.mirror_page import show_result as show_mirror_result
-from views_new.widgets import items, paper
+from views_new.widgets import coach_panel, items, paper
 from visualizations.network_view import draw_network
 
 E = html.escape
@@ -59,6 +59,14 @@ def tiles(items):
 
 # ---------------------------------------------------------------- 2 Trace
 
+def _try_choice(action_key, extras_key):
+    """Button callback for "Try this choice": set the choice widgets before the page draws again."""
+    def apply(action, extras):
+        st.session_state[action_key] = action
+        st.session_state[extras_key] = list(extras)
+    return apply
+
+
 LEGEND = ("<div class='evn-legend' aria-label='Colour guide'>"
           "<span><i style='background:#2b4562'></i>hasn't seen it</span><span><i style='background:#ffd166'></i>saw it, stopped</span>"
           "<span><i style='background:#ff6b6b'></i>forwarded it</span><span><i style='background:#fff;border:2px solid #ff6b6b'></i>saw a changed version</span>"
@@ -70,7 +78,8 @@ def step_trace(case):
     messages = split_messages(story.working_chat(case))
     names = story.people(case)
     key = story.key_message(messages, case)
-    header("Hypothetical simulation", "If this lands in your class chat, what happens?", theme.badge("Fixed rules, no AI", "rules"))
+    header("Hypothetical simulation", "If this lands in your class chat, what happens?",
+           theme.badge("Numbers: fixed rules, no AI", "rules") + " " + theme.badge("Explanation: AI coach"))
     chain(case, 1)
     st.markdown(f"**The story:** {names['sender']} posts “{key}” in the class chat. It is about **{names['target']}**. "
                 f"It reaches **{names['you']}** (you) and some classmates. Choose what you do, and watch what the rest of a "
@@ -82,6 +91,10 @@ def step_trace(case):
         settings.sender_contacts = c2.slider("Other people the sender sends it to", 0, 6, 2, key="cs_contacts")
         case["seed"] = c2.number_input("Seed (same seed = same class)", 0, 9999, int(case.get("seed", 7)), key="cs_seed")
         settings.seed = int(case["seed"])
+    suggested = settings.share_chance
+    settings.share_chance = st.slider("How tempting is it to forward? (share chance)", 0.0, 1.0, suggested, 0.05, key=f"cs_share_{suggested}",
+                                      help="Suggested from your chat by the reading in stage 1. You can change it. The rules stay the same.")
+    st.caption(f"✨ Suggested from your chat: {round(suggested * 100)}%. You can change it.")
     col1, col2 = st.columns(2)
     action = col1.radio("Your main choice", list(PRIMARY_ACTIONS), format_func=PRIMARY_ACTIONS.get, key="cs_action")
     extras = col2.multiselect("You can also...", list(EXTRA_ACTIONS), format_func=EXTRA_ACTIONS.get, key="cs_extras")
@@ -118,15 +131,13 @@ def step_trace(case):
         with col, st.container(border=True):
             st.markdown(f"**{label}**" + ("  ← your choice" if key_ == action else ""))
             st.markdown(f"{r['people_who_saw_it']} people saw it · risk {r['unresolved_risk']}/100")
-    facts = story.simulation_facts(names, key, PRIMARY_ACTIONS[action], [EXTRA_ACTIONS[e] for e in extras], m,
-                                   [r for r in rows if not r["chosen"]])
+    try_next = best_next_choice(settings, action, extras)
+    # Only roles and numbers go to the AI. Real names are put back in on screen only (story.narrate).
+    facts = story.simulation_facts(PRIMARY_ACTIONS[action], [EXTRA_ACTIONS[e] for e in extras], m,
+                                   [r for r in rows if not r["chosen"]], try_next)
     with st.spinner("Evrithon is explaining the result..."):
-        explained = case_flow.explain_sim(case, facts, provider())
-    if explained.ok:
-        e = explained.result
-        paper("Evrithon explains this result", f"<p>{E(e.what_happened)}</p>" + (f"<p>{E(e.what_made_the_difference)}</p>" if e.what_made_the_difference else "")
-              + "<h4>What you could try</h4>" + items(e.what_to_try))
-        ai_badge(explained)
+        explained = case_flow.explain_sim(case, facts, provider(), m, try_next)
+    coach_panel(explained, m, try_next, _try_choice("cs_action", "cs_extras"), "cs_try_next", show=lambda t: story.narrate(t, names))
     st.caption("Hypothetical educational simulation of a made-up class, not a prediction about real people.")
     case_page.nav(1, "See how the story changes")
 

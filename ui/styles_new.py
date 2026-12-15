@@ -57,6 +57,18 @@ div[data-testid="stElementContainer"]:has(.evn-appbar){position:sticky;top:3.6re
 .evn-sheet .big{font-family:'Space Grotesk',system-ui,sans-serif;font-size:2rem;font-weight:700}
 .evn-sheet .good{color:#0b7f75}
 .evn-note{font-size:.8rem;color:#52606d;margin-top:10px}
+.evn-coach{border:1.5px solid #2ec4b6;background:linear-gradient(180deg,#123137 0%,#112640 65%);border-radius:16px;padding:16px 20px;margin:12px 0}
+.evn-coach.off{border-color:#6b7a8c;background:#17212e}
+.evn-coach h3{margin:0 0 8px;font-family:'Space Grotesk',system-ui,sans-serif;font-size:1.15rem}
+.evn-coach h4{margin:14px 0 6px;font-size:.95rem}
+.evn-coach ul{margin:4px 0 0;padding-left:1.2rem}.evn-coach li{margin:4px 0;line-height:1.45}
+.evn-bar{display:flex;height:24px;border-radius:7px;overflow:hidden;border:1px solid #24415f;background:#0d1b2e}
+.evn-bar div{display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#0b1220;min-width:0}
+.evn-bar-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:#b9c9d8;margin-top:6px}
+.evn-bar-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.evn-next{background:#0f2a2c;border:1px dashed #2a7d74;border-radius:10px;padding:10px 14px;margin-top:12px}
+.evn-coach.off .evn-next{background:#1d2532;border-color:#4b5563}
+.evn-coach .foot{font-size:.78rem;color:#9fb0c6;margin-top:10px}
 </style>
 """
 
