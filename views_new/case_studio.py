@@ -91,6 +91,12 @@ def step_understand(case):
     show_warnings(outcome)
     if outcome.source != "ai":
         st.warning("📏 **Offline rules (not AI).** " + (outcome.ai_error or ""))
+        llm = provider()
+        if llm is not None and st.button("🔄 Try the AI again", key="cs_retry_ai"):
+            with st.spinner("Asking Gemini again..."):
+                if case_flow.retry_analysis(case, llm):
+                    st.rerun()
+            st.error("The AI still could not answer: " + (case["analysis"].ai_error or "unknown reason"))
 
     base = build_chat_model(case_flow.full_conversation(case), main_sender=casekit.main_sender(messages),
                             preferred_viewer=(demo or {}).get("viewer"))

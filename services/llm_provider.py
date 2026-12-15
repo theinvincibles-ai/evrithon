@@ -41,7 +41,7 @@ WAITS = [2, 5]        # seconds to wait between tries
 
 
 class ProviderError(Exception):
-    """A friendly error. `kind` is one of: no_key, timeout, rate_limit, auth, model, malformed, network, other."""
+    """A friendly error. `kind` is one of: no_key, timeout, rate_limit, auth, model, busy, malformed, network, other."""
 
     def __init__(self, kind, friendly, detail=""):
         super().__init__(friendly)
@@ -177,10 +177,14 @@ class GeminiProvider(LLMProvider):
                     if kind == "auth":
                         stop_everything = True     # a bad key will fail for every model
                         break
+                    if kind == "other":
+                        break                      # an unknown refusal won't fix itself: try the next model name now
                     if attempt < ATTEMPTS - 1:
                         time.sleep(WAITS[attempt])  # busy or slow: wait a moment and try again
                         continue
-                    stop_everything = kind != "rate_limit"   # still busy after retries: try the next model name
+                    # Still failing after retries. No internet or very slow answers will fail for every model, so stop.
+                    # A busy (overloaded) or rate-limited model: try the next model name.
+                    stop_everything = kind in ("network", "timeout")
                     break
             if stop_everything:
                 break
@@ -201,6 +205,7 @@ FRIENDLY = {
     "model": "None of the Gemini model names worked. Set GEMINI_MODEL in Secrets to a current model.",
     "malformed": "The AI gave an answer in the wrong format.",
     "network": "Could not reach the AI service (no internet?).",
+    "busy": "The AI service was busy (overloaded), even after trying again.",
     "other": "The AI service had a problem.",
 }
 
@@ -217,6 +222,9 @@ def classify_error(error):
         return "auth"
     if code == 404 or "not found" in text or "is not supported" in text:
         return "model"
+    if code in (500, 502, 503, 504) or "unavailable" in text or "overloaded" in text or "internal" in text \
+            or "servererror" in text:
+        return "busy"   # Gemini's servers are briefly busy: worth waiting and trying again
     if code == 400 and "api key" in text:
         return "auth"
     if "connect" in text or "network" in text or "resolve" in text:

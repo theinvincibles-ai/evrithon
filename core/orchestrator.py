@@ -57,9 +57,10 @@ def run(texts, ai_function, offline_function, provider, max_chars=None):
             result = ai_function(provider, clean)
             source, model = SOURCE_AI, provider.model_used
         except ProviderError as error:
-            ai_error = error.friendly
+            # Never hide WHY the AI was not used: add the short technical reason (it never contains the key).
+            ai_error = error.friendly + (f" Technical reason: {error.detail}" if error.detail else "")
         except Exception as error:  # anything unexpected: never crash the app
-            ai_error = f"Unexpected AI problem ({type(error).__name__})."
+            ai_error = f"Unexpected AI problem ({type(error).__name__}: {str(error)[:200]})."
     else:
         ai_error = "No Gemini API key is set, so Evrithon is in offline mode."
 

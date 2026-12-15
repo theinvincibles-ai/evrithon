@@ -28,6 +28,22 @@ def start_case(text, context, other_side, llm):
     return case, outcome
 
 
+def retry_analysis(case, llm):
+    """The AI failed when the case started (often Gemini being briefly busy). Ask it again; keep the offline result if it fails again."""
+    outcome = analyse(story.working_chat(case), case.get("context", ""), llm)
+    if not (outcome.ok and outcome.source == "ai"):
+        case["analysis"].ai_error = outcome.ai_error or case["analysis"].ai_error
+        return False
+    case["analysis"] = outcome
+    for name in ("versions", "versions_hypothetical", "rumour_key"):
+        case.pop(name, None)
+    for name in ("tracking", "rumour_outcome", "mirror", "scenario", "choice"):
+        case[name] = None
+    case["rewrites"] = []
+    case["ai_cache"] = {}
+    return True
+
+
 def sync_typed(case, llm):
     """
     The student typed something worrying or not: every stage must use it. So the whole case is analysed again
