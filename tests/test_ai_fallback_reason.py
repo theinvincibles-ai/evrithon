@@ -60,3 +60,41 @@ def test_unexpected_errors_are_not_silent():
     out = orchestrator.run({"Conversation": "hi"}, broken, lambda clean: ContextAnalysis(summary="x"), object())
     assert out.source == "offline" and "KeyError" in out.ai_error and "summary" in out.ai_error
 
+
+
+# Bug 2026-12-15 (second report): after the first fix the message said only
+# "None of the Gemini model names worked ... models/gemini-2.5-flash is no longer available to new users".
+# That was the LAST backup model's error. It hid why gemini-3.5-flash-lite (the first model) failed.
+
+def test_message_is_about_the_first_real_problem_and_lists_every_model(monkeypatch):
+    monkeypatch.setattr(llm_provider.time, "sleep", lambda s: None)
+    client = FakeClient({"lite": Boom("429 RESOURCE_EXHAUSTED quota", 429), "flash": Boom("404 NOT_FOUND no longer available", 404)})
+    p = GeminiProvider("k", models=["lite", "flash"], client=client)
+    out = case_flow.analyse(CHAT, "", p)
+    assert out.source == "offline"
+    assert "rate limit" in out.ai_error                         # the first model's real problem, not "model names"
+    assert "lite -> " in out.ai_error and "429" in out.ai_error
+    assert "flash -> " in out.ai_error and "404" in out.ai_error
+
+
+def test_retired_models_are_not_in_the_default_list():
+    import config
+    assert config.DEFAULT_MODELS[0] == "gemini-3.5-flash-lite"
+    assert not any(m.startswith(("gemini-2.", "gemini-1.")) for m in config.DEFAULT_MODELS)
+
+
+def test_connection_test_also_runs_a_real_chat_reading(monkeypatch):
+    calls = []
+
+    class Fake(GeminiProvider):
+        def __init__(self, key):
+            super().__init__(key, models=["lite"], client=FakeClient({"lite": '{"ok": true}'}))
+
+        def generate(self, task, parts, schema, temperature=0.2):
+            calls.append(schema.__name__)
+            raise llm_provider.ProviderError("malformed", "The AI gave an answer in the wrong format.", detail="lite -> ValidationError")
+
+    monkeypatch.setattr(llm_provider.config, "get_api_key", lambda: "k")
+    monkeypatch.setattr(llm_provider, "GeminiProvider", Fake)
+    ok, message = llm_provider.health_check()
+    assert calls == ["ContextAnalysis"] and not ok and "wrong format" in message and "lite -> " in message

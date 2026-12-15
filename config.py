@@ -16,7 +16,9 @@ TAGLINE = "See the impact. Trace the spread. Choose a better response."
 # Which Gemini model to try first. You can change it without touching code by
 # adding GEMINI_MODEL to Streamlit Secrets. If a model name stops working,
 # the app automatically tries the next one in this list.
-DEFAULT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash"]
+# Current stable names (checked Dec 2026 on ai.google.dev/gemini-api/docs/models). Gemini 2.5 models are closed
+# to new users, so they are not in the list.
+DEFAULT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.1-flash-lite"]
 
 # Generation settings. A low temperature means the AI's answers vary less.
 TEMPERATURE = 0.2

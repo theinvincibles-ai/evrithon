@@ -133,7 +133,7 @@ class GeminiProvider(LLMProvider):
     def read_image(self, instruction, data, mime):
         """Ask Gemini to read a picture and answer in plain text. Same model fallback and error handling as text."""
         from google.genai import types
-        last_error = None
+        tried = []
         for model in self.models:
             try:
                 response = self.client.models.generate_content(
@@ -145,11 +145,10 @@ class GeminiProvider(LLMProvider):
                 return response.text or ""
             except Exception as error:
                 kind = classify_error(error)
-                last_error = (kind, error)
+                tried.append((model, kind, error))
                 if kind != "model":
                     break
-        kind, error = last_error
-        raise ProviderError(kind, FRIENDLY[kind], detail=_detail(error))
+        raise _combined_error(tried)
 
     def generate_text(self, system, prompt, temperature):
         """
@@ -157,7 +156,7 @@ class GeminiProvider(LLMProvider):
         a couple of times with a short wait, because the AI is often only briefly busy.
         Turn every kind of failure into a ProviderError.
         """
-        last_error = None
+        tried = []   # (model, kind, error) for EVERY failed try, so the real first problem is never hidden
         for model in self.models:
             stop_everything = False
             for attempt in range(ATTEMPTS):
@@ -171,7 +170,7 @@ class GeminiProvider(LLMProvider):
                     raise
                 except Exception as error:
                     kind = classify_error(error)
-                    last_error = (kind, error)
+                    tried.append((model, kind, error))
                     if kind == "model":
                         break                      # this model name doesn't work: try the next name
                     if kind == "auth":
@@ -188,13 +187,26 @@ class GeminiProvider(LLMProvider):
                     break
             if stop_everything:
                 break
-        kind, error = last_error
-        raise ProviderError(kind, FRIENDLY[kind], detail=_detail(error))
+        raise _combined_error(tried)
+
+
+def _combined_error(tried):
+    """
+    One ProviderError for all the models that failed. The message is about the FIRST real problem
+    (a later "model not found" from a backup name is only noise), and the detail lists every model's last error.
+    """
+    last = {}
+    for model, kind, error in tried:
+        last[model] = (kind, error)          # keep each model's final error, in the order tried
+    real = [kind for kind, _ in last.values() if kind != "model"]
+    kind = real[0] if real else "model"
+    detail = " | ".join(f"{model} -> {_detail(error)}" for model, (_, error) in last.items())
+    return ProviderError(kind, FRIENDLY[kind], detail=detail)
 
 
 def _detail(error):
-    """A short technical reason (never contains the key) shown only in the AI health check."""
-    return f"{type(error).__name__}: {str(error)[:200]}"
+    """A short technical reason (never contains the key)."""
+    return f"{type(error).__name__}: {str(error)[:160]}"
 
 
 FRIENDLY = {
@@ -254,7 +266,13 @@ def health_check():
     try:
         provider = GeminiProvider(key)
         provider.generate_text("Reply with JSON only.", 'Reply with exactly {"ok": true}', 0.0)
-        return True, f"The AI answered. Model in use: {provider.model_used}."
+        small = provider.model_used
+        # A tiny test can pass while real requests fail, so also run one real chat reading (same as the Understand stage).
+        from engines.context_analyzer import TASK
+        from core.schemas import ContextAnalysis
+        provider.generate(TASK, [("Conversation", "Neil: I heard Arjun cheated in the maths test\nAnya: forward this to everyone")],
+                          ContextAnalysis)
+        return True, f"The AI answered a small test ({small}) and a real chat reading ({provider.model_used})."
     except ProviderError as error:
         return False, f"{error.friendly} ({error.detail})" if error.detail else error.friendly
     except Exception as error:

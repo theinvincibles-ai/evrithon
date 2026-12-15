@@ -13,7 +13,7 @@ You do this once. Takes about 10 minutes. **Never paste your Gemini key into cha
 6. Open the link. The sidebar should say **🤖 Live AI: Google Gemini**. If it says "Offline mode - no Gemini key found", the secret wasn't saved: App → ⋮ → Settings → Secrets.
 7. Open **Context Intelligence → Load example → Analyse**. The result box should say **AI-generated analysis - Google Gemini**. If it says "Offline rules" with a reason, read the reason (wrong key, rate limit, model name).
 
-**If the model name is rejected:** add a line to Secrets, e.g. `GEMINI_MODEL = "gemini-2.5-flash"` (any model name listed in Google AI Studio).
+**If the model name is rejected:** add a line to Secrets, e.g. `GEMINI_MODEL = "gemini-3.5-flash-lite"` (any model name listed in Google AI Studio).
 
 **Before the demo:** open the link 5 minutes early (free apps go to sleep and need a wake-up click). Keep a second tab with offline mode switched on as a backup.
 
