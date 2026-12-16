@@ -24,9 +24,17 @@ def run_accuracy_check():
     if live is None:
         st.warning("The live AI is off (offline mode or no key), so this would only test the word rules.")
     bar = st.progress(0.0, text="Reading the test chats...")
-    rows = run_accuracy(live, progress=lambda done, total: bar.progress(done / total, text=f"Chat {done} of {total}"))
+    # The 50 NEW chats the rules were never tuned on, so the number is a fair test.
+    rows = run_accuracy(live, progress=lambda done, total: bar.progress(done / total, text=f"Chat {done} of {total}"),
+                        dataset="heldout")
     bar.empty()
-    st.session_state["accuracy_report"] = report_markdown(rows, live=live is not None)
+    report = report_markdown(rows, live=live is not None, dataset="heldout")
+    if live is not None:
+        offline_rows = run_accuracy(None, dataset="heldout")
+        ok = sum(1 for r in offline_rows if r[4])
+        report = (f"**Offline word rules on the same 50 chats: {ok}/{len(offline_rows)}** "
+                  f"({round(100 * ok / len(offline_rows))}%), for comparison.\n\n") + report
+    st.session_state["accuracy_report"] = report
 
 
 def sidebar():
@@ -55,7 +63,7 @@ def sidebar():
                 ok, message = health_check()
             (st.success if ok else st.error)(message)
         if st.button("📊 Run accuracy check", use_container_width=True,
-                     help="Reads 20 made-up test chats with the live AI and shows how many it got right. Takes about a minute."):
+                     help="Reads 50 new made-up test chats (English and Hinglish) with the live AI, shows how many it got right, and compares with the offline rules. Takes 2 to 4 minutes."):
             run_accuracy_check()
         if st.button("🧹 Clear session", use_container_width=True,
                      help="Wipe everything you typed and all results from this session."):

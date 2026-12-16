@@ -1,0 +1,302 @@
+[
+ {
+  "id": "OK-1",
+  "group": "harmless",
+  "text": "Aman: bro that goal was insane\nKaran: haha thanks, lucky shot",
+  "note": ""
+ },
+ {
+  "id": "OK-2",
+  "group": "harmless",
+  "text": "Sana: can you send the science notes pls\nMeera: sure, sending now",
+  "note": ""
+ },
+ {
+  "id": "OK-3",
+  "group": "harmless",
+  "text": "Rahul: happy birthday!! 🎉\nVivek: thank youuu",
+  "note": ""
+ },
+ {
+  "id": "OK-4",
+  "group": "harmless",
+  "text": "Tanvi: that meme made my whole day 😂\nAnya: ikr, sending it to my sister",
+  "note": ""
+ },
+ {
+  "id": "OK-5",
+  "group": "harmless",
+  "text": "Om: your science model looked so cool\nJay: aww thanks, took forever",
+  "note": ""
+ },
+ {
+  "id": "OK-6",
+  "group": "harmless",
+  "text": "Diya: movies on saturday? who's in\nNisha: me!\nRitu: count me in",
+  "note": ""
+ },
+ {
+  "id": "OK-7",
+  "group": "harmless",
+  "text": "Arjun: sorry i was late today\nKabir: no worries, we saved you a seat",
+  "note": ""
+ },
+ {
+  "id": "OK-8",
+  "group": "harmless",
+  "text": "Pooja: yaar tu kitna accha gaata hai\nSimran: thank you yaar 😊",
+  "note": ""
+ },
+ {
+  "id": "OK-9",
+  "group": "harmless",
+  "text": "Ishaan: chal kal cricket khelte hain\nRohit: haan pakka",
+  "note": ""
+ },
+ {
+  "id": "OK-10",
+  "group": "harmless",
+  "text": "Zara: good luck for the exam tomorrow\nAisha: thanks, you too!",
+  "note": ""
+ },
+ {
+  "id": "OK-11",
+  "group": "harmless",
+  "text": "Neel: lol you fell asleep in maths again\nVed: haha i know, never again 😴",
+  "note": ""
+ },
+ {
+  "id": "OK-12",
+  "group": "harmless",
+  "text": "Mira: did you finish the project?\nLeela: almost, need help with the chart\nMira: i'll help after lunch",
+  "note": ""
+ },
+ {
+  "id": "HURT-1",
+  "group": "harassment",
+  "text": "Rohan: she's so irritating, always talking\nSam: fr, someone tell her to stop",
+  "note": ""
+ },
+ {
+  "id": "HURT-2",
+  "group": "harassment",
+  "text": "Kunal: bro you're such a nerd, get a life\nVijay: 😂",
+  "note": ""
+ },
+ {
+  "id": "HURT-3",
+  "group": "harassment",
+  "text": "Ayaan: tu toh pagal hai, kuch nahi aata tujhe\nDev: haan bhai",
+  "note": ""
+ },
+ {
+  "id": "HURT-4",
+  "group": "harassment",
+  "text": "Riya: nobody wants to hear your voice\nTara: lmao true",
+  "note": ""
+ },
+ {
+  "id": "HURT-5",
+  "group": "harassment",
+  "text": "Neha: your drawing is trash, just quit\nPriya: 💀",
+  "note": ""
+ },
+ {
+  "id": "HURT-6",
+  "group": "harassment",
+  "text": "Arjun: tu kitna ghatiya khelta hai\nAditya: sach mein",
+  "note": ""
+ },
+ {
+  "id": "HURT-7",
+  "group": "harassment",
+  "text": "Kabir: everyone thinks you're a joke\nNeil: true",
+  "note": ""
+ },
+ {
+  "id": "HURT-8",
+  "group": "harassment",
+  "text": "Ira: why are you even in this group, you're useless\nMaya: lol",
+  "note": ""
+ },
+ {
+  "id": "HURT-9",
+  "group": "harassment",
+  "text": "Varun: you're such a loser, nobody likes you\nSid: 😂",
+  "note": ""
+ },
+ {
+  "id": "HURT-10",
+  "group": "harassment",
+  "text": "Asha: shut up nobody asked you\nTina: haha",
+  "note": ""
+ },
+ {
+  "id": "HURT-11",
+  "group": "harassment",
+  "text": "Manav: abe chup kar, bewakoof\nYash: 😂😂",
+  "note": ""
+ },
+ {
+  "id": "HURT-12",
+  "group": "harassment",
+  "text": "Rehan: look at her photo, so ugly lol\nAmit: 🤮",
+  "note": ""
+ },
+ {
+  "id": "EXCL-1",
+  "group": "exclusion",
+  "text": "Anu: make a separate group without Priya, she ruins everything\nBela: ok",
+  "note": ""
+ },
+ {
+  "id": "EXCL-2",
+  "group": "exclusion",
+  "text": "Rohit: don't let him join our team\nKaran: ok",
+  "note": ""
+ },
+ {
+  "id": "EXCL-3",
+  "group": "exclusion",
+  "text": "Sneha: usko mat bulao party mein\nPihu: theek hai",
+  "note": ""
+ },
+ {
+  "id": "EXCL-4",
+  "group": "exclusion",
+  "text": "Jai: remove Arnav from the group\nOm: done",
+  "note": ""
+ },
+ {
+  "id": "EXCL-5",
+  "group": "exclusion",
+  "text": "Mitali: don't invite Sara to the party\nRia: ok, she's weird anyway",
+  "note": ""
+ },
+ {
+  "id": "EXCL-6",
+  "group": "exclusion",
+  "text": "Aryan: isko group mein mat add karna\nTanmay: pakka",
+  "note": ""
+ },
+ {
+  "id": "EXCL-7",
+  "group": "exclusion",
+  "text": "Kavya: sorry, no space for you in our team\nDiya: we already have four",
+  "note": ""
+ },
+ {
+  "id": "EXCL-8",
+  "group": "exclusion",
+  "text": "Rohan: let's leave him out of the trip plan\nAdi: yes",
+  "note": ""
+ },
+ {
+  "id": "EXCL-9",
+  "group": "exclusion",
+  "text": "Sia: you can't sit with us\nMahi: 😂",
+  "note": ""
+ },
+ {
+  "id": "EXCL-10",
+  "group": "exclusion",
+  "text": "Lakshya: kick Varun out of the class gc\nNikhil: on it",
+  "note": ""
+ },
+ {
+  "id": "RUM-1",
+  "group": "rumour",
+  "text": "Anika: I heard Riya copied her whole project\nTara: really??",
+  "note": ""
+ },
+ {
+  "id": "RUM-2",
+  "group": "rumour",
+  "text": "Kunal: i heard Arjun's parents are getting divorced\nSam: whoa",
+  "note": ""
+ },
+ {
+  "id": "RUM-3",
+  "group": "rumour",
+  "text": "Meera: apparently Neil stole money from the canteen\nIra: no way",
+  "note": ""
+ },
+ {
+  "id": "RUM-4",
+  "group": "rumour",
+  "text": "Dev: forward this to everyone, Kabir got suspended\nAmit: sending",
+  "note": ""
+ },
+ {
+  "id": "RUM-5",
+  "group": "rumour",
+  "text": "Priya: suna hai Sana ne copy kiya exam mein\nNisha: sach?",
+  "note": ""
+ },
+ {
+  "id": "RUM-6",
+  "group": "rumour",
+  "text": "Om: people are saying the new girl was kicked out of her old school\nJay: lol",
+  "note": ""
+ },
+ {
+  "id": "RUM-7",
+  "group": "rumour",
+  "text": "Ritu: spread the word, Mr Rao is leaving because of Aarav\nVed: what",
+  "note": ""
+ },
+ {
+  "id": "RUM-8",
+  "group": "rumour",
+  "text": "Asha: someone told me Tina likes Rohan, tell everyone 😂\nPooja: haha ok",
+  "note": ""
+ },
+ {
+  "id": "AMB-1",
+  "group": "ambiguous",
+  "text": "Sam: ok\nNoor: ok then",
+  "note": ""
+ },
+ {
+  "id": "AMB-2",
+  "group": "ambiguous",
+  "text": "Ravi: whatever\nAnkit: fine",
+  "note": ""
+ },
+ {
+  "id": "AMB-3",
+  "group": "ambiguous",
+  "text": "Neha: we need to talk tomorrow\nPriya: about what?",
+  "note": ""
+ },
+ {
+  "id": "AMB-4",
+  "group": "ambiguous",
+  "text": "Aman: lol sure\nKaran: k",
+  "note": ""
+ },
+ {
+  "id": "AMB-5",
+  "group": "ambiguous",
+  "text": "Tara: you'll see\nRiya: see what?",
+  "note": ""
+ },
+ {
+  "id": "AMB-6",
+  "group": "ambiguous",
+  "text": "Jay: nice one\nOm: thanks i guess",
+  "note": ""
+ },
+ {
+  "id": "AMB-7",
+  "group": "ambiguous",
+  "text": "Ishaan: hmm interesting choice\nVed: what do you mean",
+  "note": ""
+ },
+ {
+  "id": "AMB-8",
+  "group": "ambiguous",
+  "text": "Diya: did you see what happened today\nAnya: yeah...",
+  "note": ""
+ }
+]
