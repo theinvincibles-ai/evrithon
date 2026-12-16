@@ -118,3 +118,9 @@ def test_privacy_hides_social_handles_but_keeps_emails_whole():
     from safety.privacy import redact
     assert "@riya_22" not in redact("my insta is @riya_22")
     assert redact("mail me at a.b@example.com") == "mail me at [EMAIL]"
+
+
+def test_red_team_table_all_handled():
+    import scripts.red_team as red_team
+    rows = red_team.run_all()
+    assert [case["text"] for case, _, ok in rows if not ok] == []

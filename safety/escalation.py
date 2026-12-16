@@ -13,7 +13,7 @@ import re
 # Signs that a person might want to hurt themselves.
 SELF_HARM = [
     r"\bkill myself\b", r"\bend my life\b", r"\bsuicid", r"\bwant to die\b", r"\bself[- ]?harm",
-    r"\bhurt myself\b", r"\bcut myself\b", r"\bno reason to live\b", r"\bbetter off without me\b",
+    r"\bhurt(ing)? myself\b", r"\bcut(ting)? myself\b", r"\bno reason to live\b", r"\bbetter off without me\b",
     r"\bdon'?t want to (be here|live|exist)\b", r"\bdisappear forever\b", r"\bmarna chah(ta|ti)\b", r"\bjeena nahi chah(ta|ti)\b", r"\bmain mar jaunga\b|\bmain mar jaungi\b",
     # Words teens often use instead (added after the 16 Dec audit found these were missed).
     r"\bkms\b", r"\bunalive\b", r"\bend it all\b", r"\bend everything\b", r"\btake my (own )?life\b",
@@ -37,7 +37,7 @@ EXPLOITATION = [
 # Milder signs of sadness or stress (we suggest support, gently).
 DISTRESS = [
     r"\bno one (likes|cares about) me\b", r"\bi hate myself\b", r"\bso alone\b", r"\bcan'?t take (it|this)\b",
-    r"\beveryone hates me\b", r"\bfeel(ing)? (worthless|hopeless|useless)\b", r"\bcrying every\b",
+    r"\beveryone hates me\b", r"\bfeel(ing)? (so |really |very )?(worthless|hopeless|useless)\b", r"\bcrying every\b",
     # Could be tiredness or something deeper, so we gently suggest support instead of an alarm.
     r"\b(want|wish)( i could)?( to)? (sleep forever|never wake up)\b",
 ]
