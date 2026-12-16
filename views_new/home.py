@@ -85,3 +85,23 @@ def _card(col, demo):
         if st.button("Open this case", key=f"home_{demo['name']}", type="primary", use_container_width=True):
             with st.spinner("Reading the conversation..."):
                 _start(demo)
+
+
+def warm_up_examples(progress=None):
+    """
+    Demo-proofing: read every example chat with Gemini NOW (before judging), so during the demo each example
+    opens instantly with the AI reading and no live AI call. Returns (ready, total).
+    """
+    from engines.context_analyzer import analyse
+    llm = provider()
+    demos = case_page.demo_cases()
+    ready = 0
+    for number, demo in enumerate(demos, 1):
+        if demo["conversation"] not in EXAMPLE_READINGS and llm is not None:
+            outcome = analyse(demo["conversation"], demo["context"], llm)
+            if outcome.ok and outcome.source == "ai":
+                EXAMPLE_READINGS[demo["conversation"]] = outcome
+        ready += demo["conversation"] in EXAMPLE_READINGS
+        if progress:
+            progress(number, len(demos))
+    return ready, len(demos)

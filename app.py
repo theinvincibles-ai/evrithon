@@ -63,6 +63,16 @@ def sidebar():
             with st.spinner("Asking the AI..."):
                 ok, message = health_check()
             (st.success if ok else st.error)(message)
+        if st.button("⚡ Get examples ready for a demo", use_container_width=True,
+                     help="Before judging: Gemini reads all 9 example chats now, so during the demo they open instantly "
+                          "with the AI reading. Takes about a minute."):
+            from views_new.home import warm_up_examples
+            bar = st.progress(0.0, text="Reading the examples...")
+            ready, total = warm_up_examples(lambda done, total: bar.progress(done / total, text=f"Example {done} of {total}"))
+            bar.empty()
+            (st.success if ready == total else st.warning)(
+                f"{ready} of {total} examples are ready with the AI reading."
+                + ("" if ready == total else " Press again to retry the rest (Gemini may be busy)."))
         if st.button("📊 Run accuracy check", use_container_width=True,
                      help="Reads 50 new made-up test chats (English and Hinglish) with the live AI, shows how many it got right, and compares with the offline rules. Takes 2 to 4 minutes."):
             run_accuracy_check()
