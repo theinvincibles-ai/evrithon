@@ -69,10 +69,12 @@ def safety():
     _page_head("Trust", "Safety and Trust", "What Evrithon does to keep you safe, and where it can be wrong.")
     st.subheader("Your privacy")
     st.write("- Evrithon **does not save or log** what you type. There are no accounts and no database.\n"
-             "- Before any text is analysed, phone numbers, emails, links, passwords, simple addresses and ID numbers are **hidden**.\n"
+             "- Before any text is analysed, phone numbers, emails, links, social handles, passwords, simple addresses and ID numbers are **hidden**.\n"
+             "- When a chat goes to the AI, each sender's name becomes **Person A, Person B**... Gemini never sees the senders' names; "
+             "Evrithon puts the names back in the answer you see.\n"
              "- In live mode, the text you type is sent to **Google's Gemini** service to be analysed. Simulations and comparisons run "
              "inside Evrithon and are not sent anywhere.\n"
-             "- Please use made-up names. Name hiding is not automatic.")
+             "- Please still use made-up names: a name that is only mentioned (never a sender) is not hidden.")
     st.subheader("Which parts are AI, which are plain code")
     st.table({"Part": ["Reading the chat and the coach", "Pretend classmates", "Explanations and the case summary", "Spread simulation and risk score",
                        "Safety checks and danger words"],
@@ -117,7 +119,7 @@ def support():
     with st.expander("Is the pretend classmate real?"):
         st.write("No. Pretend classmates are made up by AI, labelled \"AI-simulated\", and only use names already in the chat.")
     with st.expander("Can I use my real chat?"):
-        st.write("Please do not. Use made-up names and leave out private details. Evrithon hides phone numbers, emails and links, "
-                 "but cannot hide real names.")
+        st.write("Please do not. Use made-up names and leave out private details. Evrithon hides phone numbers, emails, links and the senders' names "
+                 "before anything goes to the AI, but a name that is only mentioned in a message is not hidden.")
     with st.expander("How do I report a problem?"):
         st.write("Tell your teacher or the person who shared Evrithon with you, and say which page and what you typed (made-up names only).")

@@ -13,6 +13,7 @@ import re
 
 from core import orchestrator
 from core.schemas import ClassmateReplies, SimReply
+from safety.privacy import generate_without_names
 from safety.output_guard import find_problems
 from services.local_fallback import NEGATIVE, RULES
 
@@ -66,7 +67,7 @@ def simulate_replies(conversation, allowed, provider):
         return [], None
 
     def ai(provider, clean):
-        return provider.generate(SIM_TASK, [("Conversation", clean["Conversation"]),
+        return generate_without_names(provider, SIM_TASK, [("Conversation", clean["Conversation"]),
                                             ("Allowed speakers", clean["Allowed speakers"])], ClassmateReplies)
 
     outcome = orchestrator.run({"Conversation": conversation, "Allowed speakers": ", ".join(allowed)},

@@ -40,3 +40,67 @@ def redact(text):
     for label, pattern in PII_PATTERNS:
         cleaned = pattern.sub(f"[{label}]", cleaned)
     return cleaned
+
+
+# ---------------- Hiding names from the AI (added 16 Dec) ----------------
+# Before a chat goes to Gemini, each sender's name becomes "Person A", "Person B", ...
+# (also where that name appears inside a message). When Gemini's answer comes back,
+# we swap the real names back in, so the student still sees "Neil" and "Arjun".
+# Gemini never sees the senders' names. Names that are only mentioned (never a sender) are not caught.
+
+SPEAKER = re.compile(r"^\s*([A-Za-z][\w .'-]{0,20}):\s*\S", re.MULTILINE)
+NOT_NAMES = {"system", "assistant", "user", "note", "context", "you", "me", "time", "date"}
+
+
+def _label(number):
+    letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    return "Person " + (letters[number] if number < 26 else str(number + 1))
+
+
+def hide_names(text):
+    """Returns (text with names swapped for 'Person A'..., mapping {'Person A': 'Neil', ...})."""
+    names = []
+    for match in SPEAKER.finditer(text or ""):
+        name = match.group(1).strip()
+        if name.lower() not in NOT_NAMES and name.lower() not in [n.lower() for n in names]:
+            names.append(name)
+    mapping = {}
+    hidden = text or ""
+    for number, name in sorted(enumerate(names), key=lambda pair: -len(pair[1])):   # longest names first
+        label = _label(number)
+        mapping[label] = name
+        hidden = re.sub(r"(?<![\w])" + re.escape(name) + r"(?![\w])", label, hidden, flags=re.IGNORECASE)
+    return hidden, mapping
+
+
+def bring_back_names(value, mapping):
+    """Put the real names back into the AI's answer (text, lists and dicts, all the way through)."""
+    if not mapping:
+        return value
+    if isinstance(value, str):
+        for label in sorted(mapping, key=len, reverse=True):     # "Person 27" before "Person 2"
+            value = re.sub(re.escape(label) + r"(?![\w])", mapping[label], value, flags=re.IGNORECASE)
+        return value
+    if isinstance(value, list):
+        return [bring_back_names(item, mapping) for item in value]
+    if isinstance(value, dict):
+        return {key: bring_back_names(item, mapping) for key, item in value.items()}
+    return value
+
+
+def hide_these_names(text, mapping):
+    """Swap names we already know (from hide_names) for their labels in another piece of text."""
+    for label, name in sorted(mapping.items(), key=lambda pair: -len(pair[1])):
+        text = re.sub(r"(?<![\w])" + re.escape(name) + r"(?![\w])", label, text, flags=re.IGNORECASE)
+    return text
+
+
+def generate_without_names(provider, task, parts, schema, **options):
+    """
+    Ask the AI with every sender's name hidden, then put the names back in its answer.
+    parts: list of (label, text). Senders are found in all the parts together.
+    """
+    _, mapping = hide_names("\n".join(text for _, text in parts))
+    hidden_parts = [(label, hide_these_names(text, mapping)) for label, text in parts]
+    result = provider.generate(task, hidden_parts, schema, **options)
+    return type(result).model_validate(bring_back_names(result.model_dump(), mapping))

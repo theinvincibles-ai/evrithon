@@ -53,7 +53,8 @@ def sidebar():
         st.info("🔒 **Privacy:** use made-up names. Don't type real names, phone numbers, addresses, "
                 "passwords or school IDs. Nothing you type is saved by Evrithon.")
         with st.expander("What is sent to the AI?"):
-            st.markdown("In live mode, the text you type (after phone numbers, emails, links and IDs are hidden) "
+            st.markdown("In live mode, the text you type (after phone numbers, emails, links, handles and IDs are hidden, "
+                        "and each sender's name is swapped for Person A, Person B...) "
                         "is sent to Google's Gemini service to be analysed. Simulations and comparisons run "
                         "inside Evrithon and are not sent anywhere. Evrithon does not save or log your text.")
 

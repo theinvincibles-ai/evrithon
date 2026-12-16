@@ -8,6 +8,7 @@ Live mode asks Gemini. Offline mode uses simple word rules (services/local_fallb
 
 from core import orchestrator
 from core.schemas import ContextAnalysis
+from safety.privacy import generate_without_names
 from services.local_fallback import offline_context_analysis
 
 TASK = """Analyse the conversation below for a student learning about digital safety.
@@ -24,10 +25,11 @@ repeated_targeting, social_exclusion, unverified_rumour, manipulation, emotional
 
 
 def ai_analysis(provider, texts):
+    # Privacy: Gemini sees "Person A", "Person B" instead of the senders' names; the names are put back after.
     parts = [("Conversation", texts["Conversation"])]
     if texts.get("Context"):
         parts.append(("Optional background context", texts["Context"]))
-    return provider.generate(TASK, parts, ContextAnalysis)
+    return generate_without_names(provider, TASK, parts, ContextAnalysis)
 
 
 def offline_analysis(texts):
