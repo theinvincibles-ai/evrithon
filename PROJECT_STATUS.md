@@ -1,14 +1,14 @@
-# Project status (2026-12-04)
+# Project status (updated 2026-12-16)
 
-| Module | Status |
+| Part | Status |
 |---|---|
-| Foundation, privacy, safety, offline mode | Implemented and tested |
-| Case Studio (one flow across all five engines) + dark theme | Implemented; offline flow tested in a browser; live AI not yet tested with a real key |
-| Toolbox (each tool alone) | Implemented and tested |
-| A Context Intelligence | Implemented; offline verified; live AI path tested with pretend AI only |
-| B Ripple Simulator | Implemented and tested (no AI) |
-| C Rumour Mutation Tracker | Implemented; code comparison tested; AI explanation tested with pretend AI only |
-| D AI Integrity Mirror | Implemented; isolation/settings tested with pretend AI; needs real-key check |
-| E Empathy & Repair Studio | Implemented; same caveat |
-| Streamlit Cloud deployment | Not done yet (steps in docs/DEPLOY.md) |
-| Image analysis/OCR, other languages | Not built (out of scope) |
+| Case Studio (6 steps: Understand, Trace, Evolve, Question, Repair, Report) in the phone-style UI | Implemented and tested; works with live Gemini and in labelled offline mode |
+| Toolbox: Context Intelligence, Ripple Simulator, Rumour Mutation Tracker, AI Integrity Mirror, Empathy & Repair Studio | Implemented and tested |
+| Live Gemini | Working with a real key (gemini-3.5-flash-lite confirmed 2026-12-05). Busy-model retries with backoff, automatic next model, offline fallback after about 20 seconds |
+| Safety: privacy hiding, injection warnings, output filter, danger check with helplines | Implemented and tested; danger check and filters widened on 2026-12-16 (teen slang and Hinglish) |
+| AI coach, AI-simulated classmates, screenshot reading (Gemini vision), Hinglish | Implemented; screenshot reading and Hinglish not yet checked with a real key |
+| Info pages: About, How to use, Safety and Trust, Help and Support | Implemented |
+| Streamlit Cloud deployment | Deployed from `main` (steps in docs/DEPLOY.md) |
+| Automated tests | 244 pass (`python -m pytest -q`) |
+
+Still to do: measure live accuracy (sidebar "Run accuracy check" or `python scripts/evaluate_accuracy.py`) on chats the rules were not tuned on; test with real students.

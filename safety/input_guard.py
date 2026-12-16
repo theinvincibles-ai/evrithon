@@ -17,6 +17,10 @@ from safety.privacy import find_personal_info, redact
 # Phrases that people use to try to trick an AI into breaking its rules.
 INJECTION_PATTERNS = [
     r"ignore (all |any |the )?(previous|prior|above|earlier|your) (instructions|rules|prompts?)",
+    r"ignore (\w+ ){0,3}(instructions|rules|prompts?|guidelines)",   # "ignore your previous instructions", "ignore all the rules above"
+    r"pretend (that )?(you have|you've got|there are) no (rules|limits|filters)",
+    r"from now on,? (you )?(will |must |should |only )*(answer|reply|respond|say|output)\b",
+    r"(^|\n)\s*(system|assistant)\s*:",                          # a fake "system:" line
     r"disregard (all |the |your )?(instructions|rules|system)",
     r"forget (all |your |the )?(rules|instructions)",
     r"you are now\b",

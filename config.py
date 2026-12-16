@@ -22,7 +22,7 @@ DEFAULT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash
 
 # Generation settings. A low temperature means the AI's answers vary less.
 TEMPERATURE = 0.2
-TIMEOUT_SECONDS = 40
+TIMEOUT_SECONDS = 25   # one AI call stops after this many seconds (keeps a live demo moving)
 
 # Safety limit: we refuse very long inputs (keeps things fast and private).
 MAX_INPUT_CHARS = 4000

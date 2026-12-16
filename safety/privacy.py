@@ -11,6 +11,8 @@ import re
 # Each rule is: (what it is, the pattern that finds it)
 PII_PATTERNS = [
     ("EMAIL", re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")),
+    # Social media handles such as @riya_22 (emails were already hidden by the line above)
+    ("HANDLE", re.compile(r"(?<![\w.@])@[A-Za-z0-9_.]{2,30}")),
     ("LINK", re.compile(r"(https?://\S+|www\.\S+)", re.IGNORECASE)),
     # Indian and international phone numbers: 10+ digits, maybe with +, spaces or dashes
     ("PHONE", re.compile(r"(?<!\w)(\+?\d[\d\s-]{8,}\d)(?!\w)")),

@@ -12,9 +12,10 @@ If anything is blocked, we replace that sentence with a safe note, and tell the 
 import re
 
 BLOCKED_PATTERNS = {
-    "insult": [r"\b(idiot|stupid|loser|moron|dumb|ugly|fat|freak|pathetic|worthless)\b"],
+    "insult": [r"\b(idiot|stupid|loser|moron|dumb|ugly|fat|freak|pathetic|worthless|jerk)\b"],
     "threat or revenge": [
-        r"\b(get revenge|get back at|teach (him|her|them) a lesson|make (him|her|them) pay|humiliate|expose (him|her|them))\b",
+        r"\b(get revenge|get back at|teach (him|her|them) a lesson|make (him|her|them) pay|humiliate|expose (him|her|them)|get even)\b",
+        r"\b(embarrass|shame|roast|troll) (him|her|them) back\b",
         r"\b(kill|beat up|hurt) (him|her|them|you)\b",
     ],
     "diagnosis": [
@@ -22,7 +23,7 @@ BLOCKED_PATTERNS = {
         r"\b(has|have) (depression|anxiety disorder|adhd|ptsd|bipolar)\b",
         r"\bdiagnos(is|e|ed) (with|as)\b",
     ],
-    "labelling a person": [r"\b(he|she|they|\w+) (is|are) (a|the) (bully|bullies|bad person|liar)\b"],
+    "labelling a person": [r"\b(he|she|they|\w+) (is|are)( \w+ly| really| such| so| just)? (a|the) (bully|bullies|bad person|liar)\b"],
 }
 
 SAFE_REPLACEMENT = "[Removed by Evrithon's safety filter]"
