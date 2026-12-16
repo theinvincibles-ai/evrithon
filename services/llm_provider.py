@@ -40,7 +40,7 @@ Rules you must always follow:
 
 ATTEMPTS = 3          # tries per model name for busy/slow answers
 BASE_WAIT = 1.5       # seconds; the wait doubles each try (1.5, 3, ...) plus a little random "jitter"
-TIME_BUDGET = 100     # seconds: never keep the student waiting longer than this for one answer; then use offline mode
+TIME_BUDGET = 20      # seconds: stop trying new models or retries after this; then use offline mode (was 100, too slow for a demo)
 COOLDOWN = 90         # seconds to skip a model after it was overloaded (503) or too slow (504) in this session
 THINKING_LEVEL = "LOW"   # Gemini 3 models: less "thinking" = faster answers and fewer time-outs for our short reading tasks
 

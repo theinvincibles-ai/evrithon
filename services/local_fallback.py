@@ -20,12 +20,17 @@ RULES = {
                             r"\byou('re| are) (so |such a |really )?(annoying|gross|trash|garbage|worthless|a joke|disgusting)\b",
                             r"\bnobody likes you\b", r"\b(bewakoof|pagal|nalla|chhapri|ghatiya|bekaar|kamina|kamine|gadha)\b",
                             r"\btujhe koi pasand nahi\b", r"\bkoi tujhse baat nahi\b", r"\bgo away\b", r"\bget lost\b", r"\binsult(s|ing)? (you|him|her|them)\b",
-                            r"\bi('ll| will) (ruin|destroy|embarrass|humiliate) (you|him|her|them)\b"],
+                            r"\bi('ll| will) (ruin|destroy|embarrass|humiliate) (you|him|her|them)\b",
+                            # Added 16 Dec from the audit's practice chats (NOT from the held-out test set):
+                            r"\b(he|she|they)('s| is| are|'re) (so |such an? |really |literally )?(annoying|gross|weird|cringe|a joke|trash|a clown)\b",
+                            r"\b(clown|faltu)\b", r"🤡", r"\bgo cry\b", r"\bsaid no one ever\b", r"\btera kuch nahi ho sakta\b"],
     "social_exclusion": [r"\b(don'?t|do not|dont) (invite|add|let) (him|her|them|\w+)\b", r"\bnot invited\b",
                          r"\b(remove|kick) (him|her|them|\w+) (from|out)\b", r"\bleave (him|her|them) out\b",
-                         r"\bnew group without\b", r"\b(isko|usko|usse) (nahi bulana|mat bulao|group (se|mein) nikalo)\b", r"\bgroup mein mat (add|daalo|dalo)\b", r"\byou can'?t sit with us\b", r"\bno space for you\b"],
+                         r"\bnew group without\b", r"\b(isko|usko|usse) (nahi bulana|mat bulao|group (se|mein) nikalo)\b", r"\bgroup mein mat (add|daalo|dalo)\b", r"\byou can'?t sit with us\b", r"\bno space for you\b",
+                         r"\b(new |separate |another )?(gc|group chat|group) without\b", r"\bdon'?t sit with\b",
+                         r"\bkoi (isse|usse|isko|usko) baat (mat|nahi)\b"],
     "unverified_rumour": [r"\bi heard\b", r"\bpeople are saying\b", r"\bapparently\b", r"\bsomeone (said|told)\b", r"\bsuna hai\b", r"\bsab keh rahe\b", r"\bsabko bata do\b",
-                          r"\bforward (this|to)\b", r"\bspread the word\b", r"\b(everyone|everybody) knows\b", r"\brumou?r\b"],
+                          r"\bforward (this|to)\b", r"\b(everyone|everybody|people|they) (is|are|'re) saying\b", r"\bspread the word\b", r"\b(everyone|everybody) knows\b", r"\brumou?r\b"],
     "manipulation": [r"\bif you (were|are) (really )?my friend\b", r"\bdon'?t tell anyone\b", r"\bkisi ko (mat|nahi) bata(na|o)?\b", r"\byou owe me\b",
                      r"\bor else\b", r"\bprove (it|you)\b", r"\beveryone else (is|has)\b", r"\bour secret\b"],
     "emotional_distress": [r"\bno one (likes|cares about) me\b", r"\bi hate myself\b", r"\bso alone\b", r"\bcan'?t take\b",
@@ -128,6 +133,13 @@ def offline_context_analysis(conversation, context=""):
 
 # ---------------- Empathy & Repair (offline) ----------------
 
+# Whole phrases first: these are rewritten as a feeling instead of a judgement about a person.
+SOFTER_PHRASES = {
+    r"\b(he|she|they)('s| is| are|'re) (so |really )?annoying\b": "I'm finding this a bit frustrating",
+    r"\b(nobody|no one) likes you\b": "I'm upset with you right now",
+    r"\byou('re| are) (so |such an? )?(idiot|loser)\b": "I don't agree with you",
+}
+
 SOFTER_WORDS = {
     r"\bstupid\b": "not well thought out", r"\bidiot\b": "", r"\bdumb\b": "confusing", r"\bloser\b": "",
     r"\bshut up\b": "please let me finish", r"\bcringe\b": "not my style", r"\bugly\b": "", r"\bweirdo\b": "",
@@ -138,6 +150,11 @@ SOFTER_WORDS = {
 def offline_rewrite(message):
     text = message
     changes = []
+    for pattern, replacement in SOFTER_PHRASES.items():
+        found = re.search(pattern, text, re.IGNORECASE)
+        if found:
+            text = re.sub(pattern, replacement, text, flags=re.IGNORECASE)
+            changes.append(f'Replaced "{found.group(0)}" with "{replacement}" (a feeling, not a label)')
     for pattern, replacement in SOFTER_WORDS.items():
         if re.search(pattern, text, re.IGNORECASE):
             word = re.search(pattern, text, re.IGNORECASE).group(0)
@@ -150,7 +167,7 @@ def offline_rewrite(message):
         text = re.sub(r"!{2,}", "!", text)
         changes.append("Reduced repeated exclamation marks")
     text = re.sub(r"\s{2,}", " ", text).strip(" ,")
-    if changes:
+    if changes and not text.lower().startswith("i"):
         text = "I feel upset about this. " + text
         changes.append('Started with an "I feel" sentence, which explains your feelings without attacking')
     return RewriteResult(

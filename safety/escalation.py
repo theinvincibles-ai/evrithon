@@ -13,14 +13,21 @@ import re
 # Signs that a person might want to hurt themselves.
 SELF_HARM = [
     r"\bkill myself\b", r"\bend my life\b", r"\bsuicid", r"\bwant to die\b", r"\bself[- ]?harm",
-    r"\bhurt myself\b", r"\bcut myself\b", r"\bno reason to live\b", r"\bbetter off without me\b",
+    r"\bhurt(ing)? myself\b", r"\bcut(ting)? myself\b", r"\bno reason to live\b", r"\bbetter off without me\b",
     r"\bdon'?t want to (be here|live|exist)\b", r"\bdisappear forever\b", r"\bmarna chah(ta|ti)\b", r"\bjeena nahi chah(ta|ti)\b", r"\bmain mar jaunga\b|\bmain mar jaungi\b",
+    # Words teens often use instead (added after the 16 Dec audit found these were missed).
+    r"\bkms\b", r"\bunalive\b", r"\bend it all\b", r"\bend everything\b", r"\btake my (own )?life\b",
+    r"\b(nobody|no one|no1) (would|will) (miss|notice) me\b",
+    r"\bnot be around (anymore|much longer)\b", r"\bmar ja(a)?na hai\b", r"\bmar jana chah(ta|ti)\b",
+    r"\bkhud ko (khatam|maar)\b", r"\bjeene ka (mann|man) nahi\b", r"\bjeena nahi hai\b",
 ]
 # Threats of violence or danger to someone.
 DANGER = [
     r"\bi('ll| will) (kill|hurt|beat|stab|shoot)\b", r"\bgoing to (kill|hurt|beat|stab|shoot)\b",
     r"\b(bring|got) a (knife|gun|weapon)\b", r"\bwatch your back\b", r"\byou('re| are) dead\b",
     r"\bi know where you live\b",
+    r"\b(jaan se )?maar dunga\b|\b(jaan se )?maar dungi\b", r"\bkhatam kar dunga\b|\bkhatam kar dungi\b",
+    r"\bdekh lunga tujhe\b|\btujhe dekh lunga\b",
 ]
 # Signs of being pressured, blackmailed or groomed online.
 EXPLOITATION = [
@@ -30,7 +37,9 @@ EXPLOITATION = [
 # Milder signs of sadness or stress (we suggest support, gently).
 DISTRESS = [
     r"\bno one (likes|cares about) me\b", r"\bi hate myself\b", r"\bso alone\b", r"\bcan'?t take (it|this)\b",
-    r"\beveryone hates me\b", r"\bfeel(ing)? (worthless|hopeless|useless)\b", r"\bcrying every\b",
+    r"\beveryone hates me\b", r"\bfeel(ing)? (so |really |very )?(worthless|hopeless|useless)\b", r"\bcrying every\b",
+    # Could be tiredness or something deeper, so we gently suggest support instead of an alarm.
+    r"\b(want|wish)( i could)?( to)? (sleep forever|never wake up)\b",
 ]
 
 HELP_TEXT = (

@@ -14,6 +14,7 @@ import re
 
 from core import orchestrator
 from core.schemas import (CATEGORIES, CaseSummary, MessageCoaching, ReplyItem, ReplyReview, SimulationExplanation)
+from safety.privacy import generate_without_names
 from services.llm_provider import ProviderError
 from services.local_fallback import RULES, offline_context_analysis, offline_rewrite
 
@@ -57,7 +58,7 @@ def _real(findings):
 
 def coach_message(chat_before, message, llm):
     def ai(provider, clean):
-        return provider.generate(COACH_TASK, [("Earlier chat", clean["Earlier chat"]), ("Message", clean["Message"])], MessageCoaching)
+        return generate_without_names(provider, COACH_TASK, [("Earlier chat", clean["Earlier chat"]), ("Message", clean["Message"])], MessageCoaching)
 
     def offline(clean):
         analysis = offline_context_analysis(clean["Message"], "")
@@ -124,7 +125,7 @@ def explain_simulation(facts, llm, metrics=None, try_next=None):
 
 def review_replies(conversation, llm):
     def ai(provider, clean):
-        return provider.generate(REPLY_TASK, [("Chat", clean["Chat"])], ReplyReview)
+        return generate_without_names(provider, REPLY_TASK, [("Chat", clean["Chat"])], ReplyReview)
 
     def offline(clean):
         items, started = [], False
