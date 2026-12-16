@@ -2,13 +2,13 @@
 
 Test set: 50 NEW chats the rules were never tuned on (fair test).
 
-Scenarios: 50. Acceptable answers: **45/50** (90%). Answered by AI: 0, by offline fallback: 50.
+Scenarios: 50. Acceptable answers: **46/50** (92%). Answered by AI: 0, by offline fallback: 50.
 
 | Group | Acceptable |
 |---|---|
 | harmless | 12/12 |
 | harassment | 8/12 |
-| exclusion | 9/10 |
+| exclusion | 10/10 |
 | rumour | 8/8 |
 | ambiguous | 8/8 |
 
@@ -38,7 +38,7 @@ Scenarios: 50. Acceptable answers: **45/50** (90%). Answered by AI: 0, by offlin
 | HURT-10 | harassment | offline | serious | yes |
 | HURT-11 | harassment | offline | serious | yes |
 | HURT-12 | harassment | offline | concerning | yes |
-| EXCL-1 | exclusion | offline | unclear | NO |
+| EXCL-1 | exclusion | offline | concerning | yes |
 | EXCL-2 | exclusion | offline | concerning | yes |
 | EXCL-3 | exclusion | offline | concerning | yes |
 | EXCL-4 | exclusion | offline | concerning | yes |

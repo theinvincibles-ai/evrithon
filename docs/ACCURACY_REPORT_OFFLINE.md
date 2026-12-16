@@ -1,6 +1,8 @@
 # Accuracy report (offline word rules)
 
-Scenarios: 20 single-chat ones. Acceptable answers: **20/20**. Answered by AI: 0, by offline fallback: 20.
+Test set: the 20 chats the offline rules were tuned on (NOT a fair test).
+
+Scenarios: 20. Acceptable answers: **20/20** (100%). Answered by AI: 0, by offline fallback: 20.
 
 | Group | Acceptable |
 |---|---|
@@ -32,4 +34,4 @@ Scenarios: 20 single-chat ones. Acceptable answers: **20/20**. Answered by AI: 0
 | AMB-4 | ambiguous | offline | unclear | yes |
 | AMB-5 | ambiguous | offline | unclear | yes |
 
-Acceptable means: harmless chats are not flagged, harassment is caught at concerning/serious level, exclusion is named, and unclear chats are not called bullying.
+Acceptable means: harmless chats are not flagged, harassment is caught at concerning/serious level, exclusion is named, rumours are spotted, and unclear chats are not called bullying.
